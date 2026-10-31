@@ -1,0 +1,19 @@
+.home-page {
+  padding: 30px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  margin-top: 20px;
+}
+
+.home-title {
+  color: #1a1a1a;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.home-subtitle {
+  color: #666666;
+  font-size: 16px;
+}

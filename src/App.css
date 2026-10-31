@@ -1,0 +1,23 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  display: flex;
+  flex: 1; /* Tự động kéo dài để lấp đầy màn hình */
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto; /* Căn giữa màn hình */
+  padding: 20px;
+  gap: 20px;
+}
+
+.page-body {
+  flex: 1;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
