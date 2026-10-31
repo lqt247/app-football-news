@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom' // react-router-dom - chuyen huong trang
 import { Provider } from 'react-redux' //  react-redux
-import { store } from './store' //  kho chứa tổng bạn vừa tạo
+import { store } from "./store/store";
 import './index.css'
 import App from './App.jsx'
 
