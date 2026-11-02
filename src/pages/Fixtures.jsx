@@ -1,4 +1,3 @@
-import "./css/Fixtures.css";
 
 export default function Fixtures() {
   const mockMatches = [
@@ -7,15 +6,19 @@ export default function Fixtures() {
   ];
 
   return (
-    <div className="fixtures-container">
-      <h2> Kết quả & Lịch thi đấu</h2>
-      {mockMatches.map((match) => (
-        <div key={match.id} className="match-card">
-          <span className="match-team">{match.home}</span>
-          <span className="match-score">{match.score}</span>
-          <span className="match-team">{match.away}</span>
+<div className="container py-4">
+  <div className="col-lg-6 mx-auto">
+    <h2 className="h4 mb-3">Kết quả & Lịch thi đấu</h2>
+    {mockMatches.map((m) => (
+      <div key={m.id} className="card border-0 border-start border-success border-5 shadow-sm mb-3">
+        <div className="card-body d-flex justify-content-between align-items-center">
+          <span className="fw-bold">{m.home}</span>
+          <span className="badge text-bg-dark fs-6">{m.score}</span>
+          <span className="fw-bold">{m.away}</span>
         </div>
-      ))}
-    </div>
+      </div>
+    ))}
+  </div>
+</div>
   );
 }

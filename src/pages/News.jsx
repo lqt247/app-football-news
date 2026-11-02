@@ -6,12 +6,14 @@ export default function News() {
   const soLuotBam = useSelector((state) => state.news.clickCount);
 
   return (
-    <div style={{ padding: "50px", textAlign: "center" }}>
-      <h2>test redux</h2>
-      <p style={{ fontSize: "24px", }}>
-       so bam: <span style={{ color: "red"}}>{soLuotBam}</span>
+    <div className="container py-5 text-center">
+      <h2 className="h4 mb-3">Test Redux</h2>
+      <p className="fs-4">
+        Số lần bấm: <span className="text-danger fw-bold">{soLuotBam}</span>
       </p>
-      <button onClick={() => dispatch(incrementClick())} > test redux </button>
+      <button className="btn btn-success" onClick={() => dispatch(incrementClick())}>
+        Bấm thử
+      </button>
     </div>
   );
 }
