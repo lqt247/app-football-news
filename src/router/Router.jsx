@@ -9,6 +9,7 @@ export default function Router() {
   return (
     <Routes>
       <Route path="/dang-nhap" element={<Login />} />
+      <Route path="/dang-ky" element={<Register />} />
 
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
