@@ -1,9 +1,9 @@
-import { useDispatch, useSelector } from "react-redux";
 import { incrementClick } from "../store/newsSlice";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function News() {
   const dispatch = useDispatch();
-  const soLuotBam = useSelector((state) => state.news.clickCount);
+  const soLuotBam = useSelector((state: any) => state.news.clickCount);
 
   return (
     <div className="container py-5 text-center">

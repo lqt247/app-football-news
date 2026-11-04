@@ -4,6 +4,7 @@ import Home from '../pages/Home';
 import News from '../pages/News';
 import Fixtures from '../pages/Fixtures';
 import Login from '../pages/Login';
+import Register from '../pages/Register';
 
 export default function Router() {
   return (

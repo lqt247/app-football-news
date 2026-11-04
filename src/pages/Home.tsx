@@ -1,10 +1,10 @@
-import { NEWS } from "../data/new";
+import { NEWS, type NewsItem } from "../data/new";
 
 function Thumb() {
   return <div className="ratio ratio-16x9 bg-success-subtle" />;
 }
 
-function NewsCard({ item }) {
+function NewsCard({ item }: { item: NewsItem }){
   return (
     <div className="news-card card h-100 border-0 shadow-sm overflow-hidden">
       <Thumb />
