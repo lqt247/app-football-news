@@ -1,4 +1,14 @@
-export const NEWS = [
+
+   export interface NewsItem {
+     id: number;
+     category: string;
+     title: string;
+     summary: string;
+     author: string;
+     time: string;
+   }
+
+export const NEWS: NewsItem[] = [
   {
     id: 1,
     category: "Trong nước",
