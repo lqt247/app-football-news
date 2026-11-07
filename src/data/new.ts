@@ -1,60 +1,41 @@
-
-   export interface NewsItem {
-     id: number;
-     category: string;
-     title: string;
-     summary: string;
-     author: string;
-     time: string;
-   }
-
+import type { NewsItem } from '../types/news'; 
+// Dữ liệu giả, sau này thay bằng tin RSS thật 
 export const NEWS: NewsItem[] = [
   {
-    id: 1,
-    category: "Trong nước",
-    title: "Cảng Biển FC ngược dòng phút 90+3, nới rộng khoảng cách trên đỉnh bảng",
-    summary: "Bàn thắng muộn giúp đội chủ nhà thắng 3-2 trong trận cầu hay nhất vòng 11.",
-    author: "Trần Gia Bảo",
-    time: "2 giờ trước",
+    id: 'a1',
+    title: 'Đồng Nai giành chiến thắng đầu tay tại V-League nhờ dấu ấn Công Phượng',
+    summary: 'CLB Đồng Nai có chiến thắng tối thiểu 1-0 trước SHB Đà Nẵng tại vòng 7 LPBank V-League 2026/27.',
+    image: 'https://picsum.photos/seed/bd1/800/450',
+    link: 'https://www.24h.com.vn/bong-da/video-bong-da-dong-nai-da-nang-dau-an-cong-phuong-chien-thang-dau-tay-v-league-c48a1808985.html',
+    pubDate: '2026-11-06T19:30:00+07:00',
+    content: [
+      'Trận đấu thuộc vòng 7 LPBank V-League 2026/27 diễn ra kịch tính trên sân nhà.',
+      'Công Phượng tiếp tục để lại dấu ấn lớn giúp đội chủ nhà kiểm soát thế trận.',
+      'Chung cuộc Đồng Nai giành 3 điểm quan trọng với tỷ số 1-0.',
+    ],
   },
   {
-    id: 2,
-    category: "Đội tuyển",
-    title: "Đội tuyển chốt danh sách 26 cầu thủ cho đợt tập trung tháng 11",
-    summary: "Ban huấn luyện gọi thêm ba gương mặt trẻ và giữ nguyên bộ khung hiện tại.",
-    author: "Lê Minh Quân",
-    time: "4 giờ trước",
+    id: 'a2',
+    title: 'U17 Việt Nam lên đường sang UAE tập huấn trước thềm World Cup 2026',
+    summary: 'Thầy trò HLV Cristiano Roland có chuyến tập huấn tại Dubai trước khi bước vào giải U17 Thế giới.',
+    image: 'https://picsum.photos/seed/bd2/800/450',
+    link: 'https://bongda.com.vn/diem-tin-bong-da-viet-nam-611-u23-viet-nam-goi-gia-bao-u17-viet-nam-sang-uae-d853898.html',
+    pubDate: '2026-11-06T10:00:00+07:00',
+    content: [
+      'Đội tuyển U17 Việt Nam đã đáp chuyến bay sang UAE rèn luyện từ ngày 6/11 đến 8/11.',
+      'Toàn đội sẽ có trận giao hữu tổng dượt gặp U17 Fiji trước khi sang Qatar.',
+    ],
   },
   {
-    id: 3,
-    category: "Châu Âu",
-    title: "Nordhaven thắng derby, Rhinestone City bị cắt mạch bất bại",
-    summary: "Hai bàn thắng trong hiệp hai đưa Nordhaven lên ngôi đầu bảng.",
-    author: "Phạm Hải Đăng",
-    time: "6 giờ trước",
-  },
-  {
-    id: 4,
-    category: "Chuyển nhượng",
-    title: "Tiền vệ trẻ Lê Hoàng Phúc đồng ý gia hạn hợp đồng đến năm 2030",
-    summary: "Bản hợp đồng mới có điều khoản tăng lương theo số trận ra sân.",
-    author: "Võ Thùy Linh",
-    time: "Hôm qua",
-  },
-  {
-    id: 5,
-    category: "Phân tích",
-    title: "Vì sao sơ đồ 3-4-3 giúp Bình Minh SC ghi nhiều bàn nhất giải",
-    summary: "Hai chấm cánh lên cao tạo ra khoảng trống mà hậu vệ đối phương khó lấp.",
-    author: "Đỗ Anh Tuấn",
-    time: "Hôm qua",
-  },
-  {
-    id: 6,
-    category: "Trong nước",
-    title: "Sơn Hà United chia tay huấn luyện viên sau chuỗi 5 trận không thắng",
-    summary: "Trợ lý huấn luyện viên sẽ tạm quyền dẫn dắt đội ở trận đấu cuối tuần.",
-    author: "Trần Gia Bảo",
-    time: "2 ngày trước",
+    id: 'a3',
+    title: 'Thanh Hóa chính thức bổ nhiệm cựu trợ lý HLV Kim Sang-sik ngồi ghế nóng',
+    summary: 'CLB Thanh Hóa thay tướng trước thềm vòng 7 V-League 2026/27.',
+    image: 'https://picsum.photos/seed/bd3/800/450',
+    link: 'https://vietnamnet.vn/the-thao/bong-da-viet-nam',
+    pubDate: '2026-11-06T08:15:00+07:00',
+    content: [
+      'HLV Kim Young Chul chính thức tiếp quản vị trí thuyền trưởng CLB Thanh Hóa.',
+      'Đội bóng xứ Thanh kỳ vọng làn gió mới sẽ giúp cải thiện thành tích tại giải quốc nội.',
+    ],
   },
 ];

@@ -2,6 +2,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./Layout";
 import Home from "../pages/Home";
 import News from "../pages/News";
+import NewsDetail from "../pages/NewsDetail";
+import Favorites from "../pages/Favorites";
 import Fixtures from "../pages/Fixtures";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -22,6 +24,8 @@ export default function Router() {
             <Route element={<Layout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/tin-tuc" element={<News />} />
+                <Route path="/tin-tuc/:id" element={<NewsDetail />} />
+                <Route path="/yeu-thich" element={<Favorites />} />
                 <Route path="/lich-thi-dau" element={<Fixtures />} />
                 <Route path="*" element={<ErrorPage />} />
             </Route>
