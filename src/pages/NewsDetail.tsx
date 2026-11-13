@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { fetchArticle } from "../services/articleApi";
 import type { ArticleDetail } from "../services/articleApi";
-import { fetchFootballNews } from "../services/rssAPI";
+import { useNews } from "../hooks/useNews";
 import type { NewsItem } from "../types/news";
 
 interface LocationState {
@@ -21,29 +21,13 @@ export default function NewsDetail() {
     }
   }
 
-  const [news, setNews] = useState<NewsItem | null>(fromState);
-  const [loading, setLoading] = useState<boolean>(!fromState);
+  // Có bài từ trang trước thì dùng, không thì tìm trong kho Redux theo id (khi F5)
+  const { news: allNews, loading: loadingList } = useNews();
+  const news = fromState ?? allNews.find((item) => item.id === id) ?? null;
+  const loading = !fromState && loadingList;
+
   const [detail, setDetail] = useState<ArticleDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState<boolean>(true);
-
-  // Neu reload hoac truy cap truc tiep bang id ma chua co news
-  useEffect(() => {
-    if (!news && id) {
-      setLoading(true);
-      fetchFootballNews()
-          .then((items) => {
-            const found = items.find((item) => item.id === id);
-            setNews(found || null);
-          })
-          .catch(() => {
-            setNews(null);
-          })
-          .finally(() => {
-            setLoading(false);
-          });
-    }
-  }, [news, id]);
-
 
   // lay anh tu link goc bai viet, lay noi dung bai viet tu link goc
   useEffect(() => {
@@ -95,7 +79,7 @@ export default function NewsDetail() {
       <div className="container py-4">
         <div className="row justify-content-center">
           <div className="col-lg-8">
-            <Link to="/" className="small"> Quay lại</Link>
+            <Link to="/" className="small">← Quay lại</Link>
             <div className="kick mt-2 text-primary fw-semibold">{news.author}</div>
             <h1 className="fs-2">{news.title}</h1>
             <p className="text-secondary small">{formattedDate}</p>

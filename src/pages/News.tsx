@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { fetchFootballNews } from "../services/rssAPI";
+import { useNews } from "../hooks/useNews";
 import { useArticleImage } from "../hooks/useArticleImage";
 import type { NewsItem } from "../types/news";
 import { NEWS as FALLBACK_NEWS } from "../data/new";
@@ -74,9 +74,9 @@ function NewsListItem({ item }: { item: NewsItem }) {
 }
 
 export default function News() {
-    const [news, setNews] = useState<NewsItem[]>([]);
-    const [loading, setLoading] = useState<boolean>(true);
-    const [isFallback, setIsFallback] = useState<boolean>(false);
+    const { news: rssNews, loading, failed } = useNews();
+    const news = failed ? FALLBACK_NEWS : rssNews; // lỗi thì dùng dữ liệu mẫu
+    const isFallback = failed;
 
     // Bộ lọc & tìm kiếm
     const [searchTerm, setSearchTerm] = useState<string>("");
@@ -88,41 +88,6 @@ export default function News() {
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [itemsPerPage, setItemsPerPage] = useState<number>(9);
 
-    // Tải tin tức từ RSS
-    useEffect(() => {
-        let cancelled = false;
-
-        const loadData = async () => {
-            setLoading(true);
-            try {
-                const data = await fetchFootballNews();
-                if (cancelled) return;
-
-                if (data && data.length > 0) {
-                    setNews(data);
-                    setIsFallback(false);
-                } else {
-                    // Dùng mock fallback nếu RSS không phản hồi
-                    setNews(FALLBACK_NEWS);
-                    setIsFallback(true);
-                }
-            } catch (err) {
-                if (!cancelled) {
-                    console.error("Lỗi khi tải RSS:", err);
-                    setNews(FALLBACK_NEWS);
-                    setIsFallback(true);
-                }
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        };
-
-        loadData();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
 
     // Trích xuất danh sách chuyên mục thực tế từ dữ liệu
     const categories = useMemo(() => {
