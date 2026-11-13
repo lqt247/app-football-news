@@ -1,33 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchFootballNews } from "../services/rssAPI";
+import { useNews } from "../hooks/useNews";
 import { useArticleImage } from "../hooks/useArticleImage";
-import type { NewsItem } from "../types/news";
 import NewsCard from "../components/NewsCard";
 
 const STEP = 4; // 4 bai viet
 
 export default function Home() {
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [count, setCount] = useState<number>(STEP); 
-
-  // tai danh sach news tu RSS (bongda.vn)
-  useEffect(() => {
-    let cancelled = false; // dev chạy effect 2 lần, bỏ kết quả của lần thừa
-
-    const loadData = async () => {
-      const data = await fetchFootballNews();
-      if (cancelled) return;
-      setNews(data);
-      setLoading(false);
-    };
-    loadData();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { news, loading } = useNews();
+  const [count, setCount] = useState<number>(STEP);
 
   // hero anh
   const heroImage = useArticleImage(news[0]?.link);
