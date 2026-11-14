@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { NewsItem } from "../types/news";
 import { useArticleImage } from "../hooks/useArticleImage";
+import SaveButton from "./SaveButton";
 
 interface NewsCardProps {
     item: NewsItem;
@@ -60,13 +61,14 @@ export default function NewsCard({ item }: NewsCardProps) {
             <i className="bi bi-tag me-1" />
               {item.author || "Tin tức"}
           </span>
-                    <Link
-                        to={`/tin-tuc/${item.id}`}
-                        state={{ article: item }}
-                        className="btn btn-sm btn-outline-success border-0 fw-semibold p-0"
-                    >
-                        Đọc tiếp <i className="bi bi-arrow-right ms-1" />
-                    </Link>
+                            <SaveButton item={item} />
+                <Link
+                    to={`/tin-tuc/${item.id}`}
+                    state={{ article: item }}
+                    className="btn btn-sm btn-outline-success border-0 fw-semibold p-0"
+                >
+                    Đọc tiếp <i className="bi bi-arrow-right ms-1" />
+                </Link>
                 </div>
             </div>
         </div>

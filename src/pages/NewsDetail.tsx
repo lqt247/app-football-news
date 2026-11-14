@@ -4,6 +4,7 @@ import { fetchArticle } from "../services/articleApi";
 import type { ArticleDetail } from "../services/articleApi";
 import { useNews } from "../hooks/useNews";
 import type { NewsItem } from "../types/news";
+import SaveButton from "../components/SaveButton";
 
 interface LocationState {
   article?: NewsItem;
@@ -82,8 +83,10 @@ export default function NewsDetail() {
             <Link to="/" className="small">← Quay lại</Link>
             <div className="kick mt-2 text-primary fw-semibold">{news.author}</div>
             <h1 className="fs-2">{news.title}</h1>
-            <p className="text-secondary small">{formattedDate}</p>
-
+            <div className="d-flex align-items-center justify-content-between mb-3">
+  <span className="text-secondary small">{formattedDate}</span>
+  <SaveButton item={news} />
+</div>
             {image && (
                 <img src={image} alt={news.title} className="img-fluid rounded w-100 mb-3" />
             )}
