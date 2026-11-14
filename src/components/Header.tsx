@@ -47,6 +47,11 @@ export default function Header() {
                                 Lịch thi đấu
                             </NavLink>
                         </li>
+                              <li className="nav-item">
+                                <NavLink className="nav-link" to="/yeu-thich">
+                                    Yêu thích
+                                </NavLink>
+                        </li>
 
                         {isAuthenticated && currentUser ? (
                             <li className="nav-item dropdown d-flex align-items-center ms-md-2">

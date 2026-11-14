@@ -8,6 +8,7 @@ import Fixtures from "../pages/Fixtures";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import ErrorPage from "./ErrorPage";
+import RequireAuth from "./RequireAuth";
 
 export default function Router() {
     return (
@@ -25,7 +26,7 @@ export default function Router() {
                 <Route path="/" element={<Home />} />
                 <Route path="/tin-tuc" element={<News />} />
                 <Route path="/tin-tuc/:id" element={<NewsDetail />} />
-                <Route path="/yeu-thich" element={<Favorites />} />
+                <Route path="/yeu-thich" element={ <RequireAuth><Favorites /></RequireAuth> } />
                 <Route path="/lich-thi-dau" element={<Fixtures />} />
                 <Route path="*" element={<ErrorPage />} />
             </Route>
