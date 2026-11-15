@@ -1,13 +1,20 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useNews } from "../hooks/useNews";
+import { fetchFootballNews } from "../services/rssAPI";
 import { useArticleImage } from "../hooks/useArticleImage";
 import type { NewsItem } from "../types/news";
 import { NEWS as FALLBACK_NEWS } from "../data/new";
 import NewsCard from "../components/NewsCard";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { toggleFavorite } from "../store/favoritesSlice";
 
 // Component hiển thị dạng hàng ngang (List View)
 function NewsListItem({ item }: { item: NewsItem }) {
+    const dispatch = useAppDispatch();
+    const isFav = useAppSelector((state) =>
+        state.favorites.items.some((fav) => fav.id === item.id)
+    );
+
     const dynamicImage = useArticleImage(item.link);
     const image = dynamicImage || item.thumbnail;
 
@@ -15,7 +22,7 @@ function NewsListItem({ item }: { item: NewsItem }) {
         <div className="card shadow-sm border-0 mb-3 overflow-hidden news-card bg-white">
             <div className="row g-0 align-items-center">
                 <div className="col-md-4 col-lg-3">
-                    <div className="ratio ratio-16x9 bg-light h-100">
+                    <div className="ratio ratio-16x9 bg-light h-100 position-relative">
                         {image ? (
                             <img
                                 src={image}
@@ -57,7 +64,19 @@ function NewsListItem({ item }: { item: NewsItem }) {
                         <p className="card-text text-secondary small line-clamp-2 mb-3">
                             {item.description}
                         </p>
-                        <div className="d-flex justify-content-end">
+                        <div className="d-flex justify-content-between align-items-center">
+                            <button
+                                type="button"
+                                className={`btn btn-sm ${
+                                    isFav ? "btn-outline-danger" : "btn-outline-secondary"
+                                } d-flex align-items-center gap-1`}
+                                onClick={() => dispatch(toggleFavorite(item))}
+                                title={isFav ? "Bỏ lưu bài viết" : "Lưu vào yêu thích"}
+                            >
+                                <i className={`bi ${isFav ? "bi-heart-fill text-danger" : "bi-heart"}`} />
+                                <span>{isFav ? "Đã lưu" : "Lưu tin"}</span>
+                            </button>
+
                             <Link
                                 to={`/tin-tuc/${item.id}`}
                                 state={{ article: item }}
@@ -74,9 +93,9 @@ function NewsListItem({ item }: { item: NewsItem }) {
 }
 
 export default function News() {
-    const { news: rssNews, loading, failed } = useNews();
-    const news = failed ? FALLBACK_NEWS : rssNews; // lỗi thì dùng dữ liệu mẫu
-    const isFallback = failed;
+    const [news, setNews] = useState<NewsItem[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [isFallback, setIsFallback] = useState<boolean>(false);
 
     // Bộ lọc & tìm kiếm
     const [searchTerm, setSearchTerm] = useState<string>("");
@@ -88,6 +107,41 @@ export default function News() {
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [itemsPerPage, setItemsPerPage] = useState<number>(9);
 
+    // Tải tin tức từ RSS
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadData = async () => {
+            setLoading(true);
+            try {
+                const data = await fetchFootballNews();
+                if (cancelled) return;
+
+                if (data && data.length > 0) {
+                    setNews(data);
+                    setIsFallback(false);
+                } else {
+                    // Dùng mock fallback nếu RSS không phản hồi
+                    setNews(FALLBACK_NEWS);
+                    setIsFallback(true);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    console.error("Lỗi khi tải RSS:", err);
+                    setNews(FALLBACK_NEWS);
+                    setIsFallback(true);
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        loadData();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // Trích xuất danh sách chuyên mục thực tế từ dữ liệu
     const categories = useMemo(() => {

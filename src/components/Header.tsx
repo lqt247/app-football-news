@@ -7,6 +7,7 @@ export default function Header() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const { isAuthenticated, currentUser } = useAppSelector((state) => state.auth);
+    const favoritesCount = useAppSelector((state) => state.favorites.items.length);
 
     const handleLogout = () => {
         dispatch(logout());
@@ -47,10 +48,16 @@ export default function Header() {
                                 Lịch thi đấu
                             </NavLink>
                         </li>
-                              <li className="nav-item">
-                                <NavLink className="nav-link" to="/yeu-thich">
-                                    Yêu thích
-                                </NavLink>
+                        <li className="nav-item">
+                            <NavLink className="nav-link d-flex align-items-center gap-1" to="/yeu-thich">
+                                <i className="bi bi-heart text-danger" />
+                                Yêu thích
+                                {favoritesCount > 0 && (
+                                    <span className="badge bg-danger rounded-pill px-2 py-0 ms-1 small" style={{ fontSize: "0.75rem" }}>
+                                        {favoritesCount}
+                                    </span>
+                                )}
+                            </NavLink>
                         </li>
 
                         {isAuthenticated && currentUser ? (
