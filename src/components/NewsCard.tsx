@@ -1,19 +1,32 @@
+import React from "react";
 import { Link } from "react-router-dom";
 import type { NewsItem } from "../types/news";
 import { useArticleImage } from "../hooks/useArticleImage";
-import SaveButton from "./SaveButton";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { toggleFavorite } from "../store/favoritesSlice";
 
 interface NewsCardProps {
     item: NewsItem;
 }
 
 export default function NewsCard({ item }: NewsCardProps) {
+    const dispatch = useAppDispatch();
+    const isFav = useAppSelector((state) =>
+        state.favorites.items.some((fav) => fav.id === item.id)
+    );
+
     const dynamicImage = useArticleImage(item.link);
     const image = dynamicImage || item.thumbnail;
 
+    const handleToggleFavorite = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dispatch(toggleFavorite(item));
+    };
+
     return (
-        <div className="news-card card h-100 shadow-sm border-0 rounded-3 overflow-hidden bg-white">
-            <div className="ratio ratio-16x9 bg-light">
+        <div className="news-card card h-100 shadow-sm border-0 rounded-3 overflow-hidden bg-white position-relative">
+            <div className="ratio ratio-16x9 bg-light position-relative">
                 {image ? (
                     <img
                         src={image}
@@ -27,6 +40,22 @@ export default function NewsCard({ item }: NewsCardProps) {
                         <span className="small text-secondary mt-1">Tin Bóng Đá</span>
                     </div>
                 )}
+
+                {/* Nút yêu thích nổi trên góc ảnh */}
+                <button
+                    type="button"
+                    className={`btn btn-sm position-absolute top-0 end-0 m-2 rounded-circle shadow-sm d-flex align-items-center justify-content-center ${
+                        isFav
+                            ? "btn-light text-danger"
+                            : "btn-dark bg-opacity-50 text-white border-0"
+                    }`}
+                    style={{ width: 34, height: 34, zIndex: 2 }}
+                    onClick={handleToggleFavorite}
+                    title={isFav ? "Bỏ lưu bài viết" : "Lưu vào yêu thích"}
+                    aria-label={isFav ? "Bỏ lưu bài viết" : "Lưu vào yêu thích"}
+                >
+                    <i className={`bi ${isFav ? "bi-heart-fill" : "bi-heart"} fs-6`} />
+                </button>
             </div>
 
             <div className="card-body d-flex flex-column p-3">
@@ -61,14 +90,13 @@ export default function NewsCard({ item }: NewsCardProps) {
             <i className="bi bi-tag me-1" />
               {item.author || "Tin tức"}
           </span>
-                            <SaveButton item={item} />
-                <Link
-                    to={`/tin-tuc/${item.id}`}
-                    state={{ article: item }}
-                    className="btn btn-sm btn-outline-success border-0 fw-semibold p-0"
-                >
-                    Đọc tiếp <i className="bi bi-arrow-right ms-1" />
-                </Link>
+                    <Link
+                        to={`/tin-tuc/${item.id}`}
+                        state={{ article: item }}
+                        className="btn btn-sm btn-outline-success border-0 fw-semibold p-0"
+                    >
+                        Đọc tiếp <i className="bi bi-arrow-right ms-1" />
+                    </Link>
                 </div>
             </div>
         </div>
