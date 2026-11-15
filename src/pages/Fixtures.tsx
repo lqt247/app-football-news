@@ -12,6 +12,9 @@ export default function Fixtures() {
   // Trạng thái trận đấu: "ALL" | "FINISHED" | "LIVE" | "UPCOMING"
   const [statusFilter, setStatusFilter] = useState<"ALL" | MatchStatus>("ALL");
 
+  // Tim kiem theo ten doi bong
+  const [searchTeam, setSearchTeam] = useState<string>("");
+
   // Giải đấu áp dụng cho Bảng xếp hạng và Vua phá lưới (nếu selectedLeague === "all", mặc định lấy "epl")
   const tableLeagueId = selectedLeague === "all" ? "epl" : selectedLeague;
 
@@ -20,9 +23,14 @@ export default function Fixtures() {
     return MATCHES.filter((m) => {
       const matchLeague = selectedLeague === "all" || m.leagueId === selectedLeague;
       const matchStatus = statusFilter === "ALL" || m.status === statusFilter;
-      return matchLeague && matchStatus;
+      const keyword = searchTeam.trim().toLowerCase();
+      const matchTeam =
+          keyword === "" ||
+          m.homeTeam.toLowerCase().includes(keyword) ||
+          m.awayTeam.toLowerCase().includes(keyword);
+      return matchLeague && matchStatus && matchTeam;
     });
-  }, [selectedLeague, statusFilter]);
+  }, [selectedLeague, statusFilter, searchTeam]);
 
   // Đếm số trận đang Live
   const liveCount = useMemo(() => {
@@ -51,10 +59,10 @@ export default function Fixtures() {
             <i className="bi bi-trophy" style={{ fontSize: "9rem" }} />
           </div>
           <div className="position-relative" style={{ maxWidth: 650 }}>
-                    <span className="badge bg-danger text-white fw-bold mb-2 px-3 py-2 rounded-pill d-inline-flex align-items-center">
-                      <span className="spinner-grow spinner-grow-sm me-2" role="status" />
-                      Dữ liệu Bóng Đá Mùa Giải 2026/27
-                    </span>
+          <span className="badge bg-danger text-white fw-bold mb-2 px-3 py-2 rounded-pill d-inline-flex align-items-center">
+            <span className="spinner-grow spinner-grow-sm me-2" role="status" />
+            Dữ liệu Bóng Đá Mùa Giải 2026/27
+          </span>
             <h1 className="display-6 fw-bold mb-2">Lịch Thi Đấu & Bảng Xếp Hạng</h1>
             <p className="lead fs-6 mb-3 text-white-50">
               Cập nhật kết quả tỉ số trực tiếp, lịch thi đấu vòng tới và bảng xếp hạng các giải đấu hàng đầu thế giới: Ngoại Hạng Anh, V-League, Cúp C1, La Liga, Serie A.
@@ -62,9 +70,9 @@ export default function Fixtures() {
             <div className="d-flex flex-wrap gap-2">
               {LEAGUES.map((l) => (
                   <span key={l.id} className="badge bg-secondary bg-opacity-50 px-2 py-1 small">
-                          <i className={`${l.icon} me-1`} />
+                <i className={`${l.icon} me-1`} />
                     {l.shortName}
-                        </span>
+              </span>
               ))}
             </div>
           </div>
@@ -75,7 +83,8 @@ export default function Fixtures() {
           <ul className="nav nav-pills gap-2">
             <li className="nav-item">
               <button
-                  className={`nav-link fw-semibold d-flex align-items-center gap-2 ${activeTab === "matches" ? "active bg-success text-white" : "text-dark bg-light"
+                  className={`nav-link fw-semibold d-flex align-items-center gap-2 ${
+                      activeTab === "matches" ? "active bg-success text-white" : "text-dark bg-light"
                   }`}
                   onClick={() => setActiveTab("matches")}
               >
@@ -83,14 +92,15 @@ export default function Fixtures() {
                 Lịch Thi Đấu & Kết Quả
                 {liveCount > 0 && (
                     <span className="badge bg-danger rounded-pill live-indicator">
-                        {liveCount} Live
-                      </span>
+                  {liveCount} Live
+                </span>
                 )}
               </button>
             </li>
             <li className="nav-item">
               <button
-                  className={`nav-link fw-semibold d-flex align-items-center gap-2 ${activeTab === "standings" ? "active bg-success text-white" : "text-dark bg-light"
+                  className={`nav-link fw-semibold d-flex align-items-center gap-2 ${
+                      activeTab === "standings" ? "active bg-success text-white" : "text-dark bg-light"
                   }`}
                   onClick={() => setActiveTab("standings")}
               >
@@ -100,7 +110,8 @@ export default function Fixtures() {
             </li>
             <li className="nav-item">
               <button
-                  className={`nav-link fw-semibold d-flex align-items-center gap-2 ${activeTab === "scorers" ? "active bg-success text-white" : "text-dark bg-light"
+                  className={`nav-link fw-semibold d-flex align-items-center gap-2 ${
+                      activeTab === "scorers" ? "active bg-success text-white" : "text-dark bg-light"
                   }`}
                   onClick={() => setActiveTab("scorers")}
               >
@@ -112,9 +123,9 @@ export default function Fixtures() {
 
           {/* Thanh chọn giải đấu nhanh */}
           <div className="d-flex align-items-center gap-2">
-                <span className="small text-secondary fw-semibold d-none d-sm-inline">
-                  <i className="bi bi-funnel me-1" /> Giải đấu:
-                </span>
+          <span className="small text-secondary fw-semibold d-none d-sm-inline">
+            <i className="bi bi-funnel me-1" /> Giải đấu:
+          </span>
             <select
                 className="form-select form-select-sm w-auto shadow-sm"
                 value={selectedLeague}
@@ -169,8 +180,19 @@ export default function Fixtures() {
                     </button>
                   </div>
 
-                  <div className="small text-secondary">
-                    Tìm thấy <strong>{filteredMatches.length}</strong> trận đấu
+                  {/* O tim kiem ten doi bong */}
+                  <div className="d-flex align-items-center gap-2">
+                    <input
+                        type="text"
+                        className="form-control form-control-sm"
+                        placeholder="Tìm tên đội bóng..."
+                        value={searchTeam}
+                        onChange={(e) => setSearchTeam(e.target.value)}
+                        style={{ width: 180 }}
+                    />
+                    <span className="small text-secondary text-nowrap">
+                  Tìm thấy <strong>{filteredMatches.length}</strong> trận đấu
+                </span>
                   </div>
                 </div>
               </div>
@@ -191,6 +213,7 @@ export default function Fixtures() {
                           onClick={() => {
                             setSelectedLeague("all");
                             setStatusFilter("ALL");
+                            setSearchTeam("");
                           }}
                       >
                         Xem lại tất cả trận đấu
@@ -208,12 +231,12 @@ export default function Fixtures() {
                               {/* Card Header: League & Round */}
                               <div className="card-header bg-light border-0 py-2 px-3 d-flex justify-content-between align-items-center">
                                 <div className="d-flex align-items-center gap-2">
-                                <span className={`badge ${league?.badgeColor || "bg-secondary"} small`}>
-                                  {m.leagueName}
-                                </span>
+                          <span className={`badge ${league?.badgeColor || "bg-secondary"} small`}>
+                            {m.leagueName}
+                          </span>
                                   <span className="small text-secondary fw-semibold">
-                                  {m.round}
-                                </span>
+                            {m.round}
+                          </span>
                                 </div>
                                 <div className="small text-secondary">
                                   <i className="bi bi-calendar3 me-1" />
@@ -233,17 +256,17 @@ export default function Fixtures() {
                                       <i className="bi bi-shield-fill text-primary fs-4" />
                                     </div>
                                     <span className="fw-bold small text-dark line-clamp-1" title={m.homeTeam}>
-                                    {m.homeTeam}
-                                  </span>
+                              {m.homeTeam}
+                            </span>
                                   </div>
 
                                   {/* Khu vực Tỉ số / Trạng thái */}
                                   <div className="col-4 d-flex flex-column align-items-center justify-content-center">
                                     {m.status === "LIVE" ? (
                                         <>
-                                      <span className="badge bg-danger mb-1 live-indicator px-2 py-1">
-                                        LIVE {m.liveMinute}
-                                      </span>
+                                <span className="badge bg-danger mb-1 live-indicator px-2 py-1">
+                                  LIVE {m.liveMinute}
+                                </span>
                                           <div className="fs-3 fw-bold text-danger">
                                             {m.homeScore} - {m.awayScore}
                                           </div>
@@ -257,9 +280,9 @@ export default function Fixtures() {
                                         </>
                                     ) : (
                                         <>
-                                      <span className="badge bg-primary-subtle text-primary mb-1">
-                                        Sắp diễn ra
-                                      </span>
+                                <span className="badge bg-primary-subtle text-primary mb-1">
+                                  Sắp diễn ra
+                                </span>
                                           <div className="fs-4 fw-bold text-primary">{m.time}</div>
                                         </>
                                     )}
@@ -274,8 +297,8 @@ export default function Fixtures() {
                                       <i className="bi bi-shield-fill text-danger fs-4" />
                                     </div>
                                     <span className="fw-bold small text-dark line-clamp-1" title={m.awayTeam}>
-                                    {m.awayTeam}
-                                  </span>
+                              {m.awayTeam}
+                            </span>
                                   </div>
                                 </div>
 
@@ -312,9 +335,10 @@ export default function Fixtures() {
                       <button
                           key={l.id}
                           type="button"
-                          className={`btn btn-sm rounded-pill px-3 py-1 ${tableLeagueId === l.id
-                              ? "btn-success"
-                              : "btn-outline-secondary border-0 bg-light text-dark"
+                          className={`btn btn-sm rounded-pill px-3 py-1 ${
+                              tableLeagueId === l.id
+                                  ? "btn-success"
+                                  : "btn-outline-secondary border-0 bg-light text-dark"
                           }`}
                           onClick={() => setSelectedLeague(l.id)}
                       >
@@ -377,16 +401,17 @@ export default function Fixtures() {
                               {item.form.map((res, i) => (
                                   <span
                                       key={i}
-                                      className={`form-badge ${res === "W"
-                                          ? "form-badge-w"
-                                          : res === "D"
-                                              ? "form-badge-d"
-                                              : "form-badge-l"
+                                      className={`form-badge ${
+                                          res === "W"
+                                              ? "form-badge-w"
+                                              : res === "D"
+                                                  ? "form-badge-d"
+                                                  : "form-badge-l"
                                       }`}
                                       title={res === "W" ? "Thắng" : res === "D" ? "Hòa" : "Thua"}
                                   >
-                                    {res}
-                                  </span>
+                              {res}
+                            </span>
                               ))}
                             </div>
                           </td>
@@ -434,9 +459,10 @@ export default function Fixtures() {
                       <button
                           key={l.id}
                           type="button"
-                          className={`btn btn-sm rounded-pill px-3 py-1 ${tableLeagueId === l.id
-                              ? "btn-success"
-                              : "btn-outline-secondary border-0 bg-light text-dark"
+                          className={`btn btn-sm rounded-pill px-3 py-1 ${
+                              tableLeagueId === l.id
+                                  ? "btn-success"
+                                  : "btn-outline-secondary border-0 bg-light text-dark"
                           }`}
                           onClick={() => setSelectedLeague(l.id)}
                       >
@@ -466,16 +492,16 @@ export default function Fixtures() {
                         <td>
                           {item.rank === 1 ? (
                               <span className="badge bg-warning text-dark px-2 py-1 fs-6">
-                                🥇 1
-                              </span>
+                          🥇 1
+                        </span>
                           ) : item.rank === 2 ? (
                               <span className="badge bg-secondary text-white px-2 py-1 fs-6">
-                                🥈 2
-                              </span>
+                          🥈 2
+                        </span>
                           ) : item.rank === 3 ? (
                               <span className="badge bg-danger-subtle text-danger px-2 py-1 fs-6">
-                                🥉 3
-                              </span>
+                          🥉 3
+                        </span>
                           ) : (
                               <span className="fw-bold">{item.rank}</span>
                           )}
