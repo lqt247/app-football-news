@@ -1,5 +1,12 @@
-:root {
+:root, [data-bs-theme="light"] {
   --bs-success: #4caf50;
   --bs-success-rgb: 76, 175, 80;
   --bs-body-bg: #f5f5f5;
+}
+
+[data-bs-theme="dark"] {
+  --bs-success: #4caf50;
+  --bs-success-rgb: 76, 175, 80;
+  --bs-body-bg: #121212;
+  --bs-body-color: #e0e0e0;
 }

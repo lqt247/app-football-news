@@ -2,12 +2,14 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import logo from "../assets/images/logo.png";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { logout } from "../store/authSlice";
+import { toggleTheme } from "../store/themeSlice";
 
 export default function Header() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const { isAuthenticated, currentUser } = useAppSelector((state) => state.auth);
     const favoritesCount = useAppSelector((state) => state.favorites.items.length);
+    const themeMode = useAppSelector((state) => state.theme.mode);
 
     const handleLogout = () => {
         dispatch(logout());
@@ -98,6 +100,23 @@ export default function Header() {
                                 </li>
                             </>
                         )}
+
+                        {/* Nút chuyển đổi giao diện Sáng / Tối */}
+                        <li className="nav-item ms-md-2 d-flex align-items-center">
+                            <button
+                                type="button"
+                                className="theme-toggle-btn"
+                                onClick={() => dispatch(toggleTheme())}
+                                title={themeMode === "dark" ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"}
+                                aria-label="Đổi giao diện Sáng / Tối"
+                            >
+                                {themeMode === "dark" ? (
+                                    <i className="bi bi-sun-fill fs-5" />
+                                ) : (
+                                    <i className="bi bi-moon-stars-fill fs-5" />
+                                )}
+                            </button>
+                        </li>
                     </ul>
                 </div>
             </div>
