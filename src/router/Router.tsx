@@ -9,6 +9,9 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import ErrorPage from "./ErrorPage";
 import RequireAuth from "./RequireAuth";
+import CategoryList from "../pages/CategoryList";
+import CategoryNews from "../pages/CategoryNews";
+
 
 export default function Router() {
     return (
@@ -24,6 +27,8 @@ export default function Router() {
             {/* Trang có Header và Footer chung */}
             <Route element={<Layout />}>
                 <Route path="/" element={<Home />} />
+                <Route path="/danh-muc" element={<CategoryList />} />
+                <Route path="/danh-muc/:id" element={<CategoryNews />} />
                 <Route path="/tin-tuc" element={<News />} />
                 <Route path="/tin-tuc/:id" element={<NewsDetail />} />
                 <Route path="/yeu-thich" element={ <RequireAuth><Favorites /></RequireAuth> } />
