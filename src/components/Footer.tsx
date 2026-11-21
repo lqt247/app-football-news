@@ -12,7 +12,7 @@ export function Footer() {
               <li className="mb-2"><Link to="/" className="link-dark text-decoration-none">Trang chủ</Link></li>
               <li className="mb-2"><Link to="/tin-tuc" className="link-dark text-decoration-none">Tin tức</Link></li>
               <li className="mb-2"><Link to="/lich-thi-dau" className="link-dark text-decoration-none">Lịch thi đấu</Link></li>
-              <li className="mb-2"><Link to="/login" className="link-dark text-decoration-none">Đăng nhập</Link></li>
+              <li className="mb-2"><Link to="/dang-nhap" className="link-dark text-decoration-none">Đăng nhập</Link></li>
             </ul>
           </div>
 
