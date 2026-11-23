@@ -41,11 +41,6 @@ export default function Header() {
                             </NavLink>
                         </li>
                         <li className="nav-item">
-                            <NavLink className="nav-link" to="/danh-muc">
-                                Danh mục
-                            </NavLink>
-                        </li>
-                        <li className="nav-item">
                             <NavLink className="nav-link" to="/tin-tuc">
                                 Tin tức
                             </NavLink>
@@ -70,14 +65,21 @@ export default function Header() {
                         {isAuthenticated && currentUser ? (
                             <li className="nav-item dropdown d-flex align-items-center ms-md-2">
                                 <div className="d-flex align-items-center gap-2 bg-light py-1 px-3 rounded-pill border">
-                                    <i className="bi bi-person-circle text-primary fs-5" />
-                                    <span className="fw-semibold small text-dark text-truncate" style={{ maxWidth: 140 }}>
-                                        {currentUser.name}
-                                    </span>
+                                    <Link
+                                        to="/ho-so"
+                                        className="d-flex align-items-center gap-2 text-decoration-none text-dark hover-link"
+                                        title="Xem và chỉnh sửa hồ sơ cá nhân"
+                                    >
+                                        <i className={`bi ${currentUser.avatar || "bi-person-circle"} text-success fs-5`} />
+                                        <span className="fw-semibold small text-truncate" style={{ maxWidth: 130 }}>
+                                            {currentUser.name}
+                                        </span>
+                                    </Link>
                                     <button
                                         onClick={handleLogout}
                                         className="btn btn-sm btn-link text-danger p-0 ms-1 text-decoration-none"
                                         title="Đăng xuất"
+                                        aria-label="Đăng xuất"
                                     >
                                         <i className="bi bi-box-arrow-right fs-6" />
                                     </button>
