@@ -6,6 +6,7 @@ import { loginThunk, clearAuthStatus, logout } from "../store/authSlice";
 interface LocationState {
   from?: { pathname: string };
   registeredEmail?: string;
+  message?: string;
 }
 
 export default function Login() {
@@ -14,7 +15,7 @@ export default function Login() {
   const location = useLocation();
 
   const { isAuthenticated, currentUser, loading, error, successMessage } = useAppSelector(
-      (state) => state.auth
+    (state) => state.auth
   );
 
   const locState = (location.state as LocationState) || {};
@@ -111,10 +112,10 @@ export default function Login() {
     if (!validateAll()) return;
 
     await dispatch(
-        loginThunk({
-          identifier: formData.identifier,
-          password: formData.password,
-        })
+      loginThunk({
+        identifier: formData.identifier,
+        password: formData.password,
+      })
     );
   };
 
@@ -131,215 +132,223 @@ export default function Login() {
   // Nếu người dùng đã đăng nhập sẵn
   if (isAuthenticated && currentUser) {
     return (
-        <div className="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
-          <div className="card shadow-sm border-0 p-4 w-100 text-center" style={{ maxWidth: 420 }}>
-            <div className="text-success mb-3">
-              <i className="bi bi-check-circle-fill fs-1" />
-            </div>
-            <h4 className="fw-bold mb-2">Đã Đăng Nhập</h4>
-            <p className="text-secondary small mb-4">
-              Bạn hiện đang đăng nhập với tài khoản:{" "}
-              <strong className="text-dark">{currentUser.name}</strong> ({currentUser.email})
-            </p>
-            <div className="d-grid gap-2">
-              <Link to="/" className="btn btn-primary">
-                <i className="bi bi-house me-1" />
-                Về trang chủ
-              </Link>
-              <button
-                  className="btn btn-outline-danger"
-                  onClick={() => dispatch(logout())}
-              >
-                <i className="bi bi-box-arrow-right me-1" />
-                Đăng xuất
-              </button>
-            </div>
+      <div className="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
+        <div className="card shadow-sm border-0 p-4 w-100 text-center" style={{ maxWidth: 420 }}>
+          <div className="text-success mb-3">
+            <i className="bi bi-check-circle-fill fs-1" />
+          </div>
+          <h4 className="fw-bold mb-2">Đã Đăng Nhập</h4>
+          <p className="text-secondary small mb-4">
+            Bạn hiện đang đăng nhập với tài khoản:{" "}
+            <strong className="text-dark">{currentUser.name}</strong> ({currentUser.email})
+          </p>
+          <div className="d-grid gap-2">
+            <Link to="/" className="btn btn-primary">
+              <i className="bi bi-house me-1" />
+              Về trang chủ
+            </Link>
+            <button
+              className="btn btn-outline-danger"
+              onClick={() => dispatch(logout())}
+            >
+              <i className="bi bi-box-arrow-right me-1" />
+              Đăng xuất
+            </button>
           </div>
         </div>
+      </div>
     );
   }
 
   return (
-      <div className="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
-        <div className="card shadow-sm border-0 p-4 w-100" style={{ maxWidth: 420 }}>
-          <div className="text-center mb-3">
-            <i className="bi bi-shield-lock-fill text-primary fs-1" />
-            <h2 className="h4 fw-bold mt-2 mb-1">Đăng Nhập Hệ Thống</h2>
-            <p className="text-secondary small mb-0">Cập nhật tin tức bóng đá và thảo luận sôi nổi</p>
+    <div className="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
+      <div className="card shadow-sm border-0 p-4 w-100" style={{ maxWidth: 420 }}>
+        <div className="text-center mb-3">
+          <i className="bi bi-shield-lock-fill text-primary fs-1" />
+          <h2 className="h4 fw-bold mt-2 mb-1">Đăng Nhập Hệ Thống</h2>
+          <p className="text-secondary small mb-0">Cập nhật tin tức bóng đá và thảo luận sôi nổi</p>
+        </div>
+
+        {/* Thông báo lỗi */}
+        {error && (
+          <div className="alert alert-danger d-flex align-items-center py-2 px-3 small mb-3" role="alert">
+            <i className="bi bi-exclamation-triangle-fill me-2 fs-6 flex-shrink-0" />
+            <div>{error}</div>
           </div>
+        )}
 
-          {/* Thông báo lỗi */}
-          {error && (
-              <div className="alert alert-danger d-flex align-items-center py-2 px-3 small mb-3" role="alert">
-                <i className="bi bi-exclamation-triangle-fill me-2 fs-6 flex-shrink-0" />
-                <div>{error}</div>
-              </div>
-          )}
+        {/* Nhắc nhở đăng nhập từ các chức năng yêu cầu xác thực */}
+        {locState.message && !error && !successMessage && (
+          <div className="alert alert-warning d-flex align-items-center py-2 px-3 small mb-3" role="alert">
+            <i className="bi bi-shield-exclamation me-2 fs-6 flex-shrink-0 text-warning" />
+            <div>{locState.message}</div>
+          </div>
+        )}
 
-          {/* Thông báo thành công */}
-          {successMessage && (
-              <div className="alert alert-success d-flex align-items-center py-2 px-3 small mb-3" role="alert">
-                <i className="bi bi-check-circle-fill me-2 fs-6 flex-shrink-0" />
-                <div>{successMessage}</div>
-              </div>
-          )}
+        {/* Thông báo thành công */}
+        {successMessage && (
+          <div className="alert alert-success d-flex align-items-center py-2 px-3 small mb-3" role="alert">
+            <i className="bi bi-check-circle-fill me-2 fs-6 flex-shrink-0" />
+            <div>{successMessage}</div>
+          </div>
+        )}
 
-          <form onSubmit={handleSubmit} noValidate>
-            {/* Tài khoản / Email */}
-            <div className="mb-3">
-              <label className="form-label small fw-semibold text-secondary">
-                Tài khoản hoặc Email <span className="text-danger">*</span>
-              </label>
-              <div className="input-group has-validation">
+        <form onSubmit={handleSubmit} noValidate>
+          {/* Tài khoản / Email */}
+          <div className="mb-3">
+            <label className="form-label small fw-semibold text-secondary">
+              Tài khoản hoặc Email <span className="text-danger">*</span>
+            </label>
+            <div className="input-group has-validation">
               <span className="input-group-text bg-light text-secondary">
                 <i className="bi bi-person" />
               </span>
-                <input
-                    name="identifier"
-                    className={`form-control ${
-                        touched.identifier && errors.identifier
-                            ? "is-invalid"
-                            : touched.identifier && !errors.identifier && formData.identifier
-                                ? "is-valid"
-                                : ""
-                    }`}
-                    type="text"
-                    placeholder="Nhập email hoặc tên tài khoản"
-                    value={formData.identifier}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    disabled={loading}
-                    autoComplete="username"
-                />
-                {touched.identifier && errors.identifier && (
-                    <div className="invalid-feedback">{errors.identifier}</div>
-                )}
-              </div>
+              <input
+                name="identifier"
+                className={`form-control ${
+                  touched.identifier && errors.identifier
+                    ? "is-invalid"
+                    : touched.identifier && !errors.identifier && formData.identifier
+                    ? "is-valid"
+                    : ""
+                }`}
+                type="text"
+                placeholder="Nhập email hoặc tên tài khoản"
+                value={formData.identifier}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                disabled={loading}
+                autoComplete="username"
+              />
+              {touched.identifier && errors.identifier && (
+                <div className="invalid-feedback">{errors.identifier}</div>
+              )}
             </div>
+          </div>
 
-            {/* Mật khẩu */}
-            <div className="mb-3">
-              <div className="d-flex justify-content-between align-items-center mb-1">
-                <label className="form-label small fw-semibold text-secondary mb-0">
-                  Mật khẩu <span className="text-danger">*</span>
-                </label>
-              </div>
-              <div className="input-group has-validation">
+          {/* Mật khẩu */}
+          <div className="mb-3">
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label className="form-label small fw-semibold text-secondary mb-0">
+                Mật khẩu <span className="text-danger">*</span>
+              </label>
+            </div>
+            <div className="input-group has-validation">
               <span className="input-group-text bg-light text-secondary">
                 <i className="bi bi-key" />
               </span>
-                <input
-                    name="password"
-                    className={`form-control ${
-                        touched.password && errors.password
-                            ? "is-invalid"
-                            : touched.password && !errors.password && formData.password
-                                ? "is-valid"
-                                : ""
-                    }`}
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
-                    value={formData.password}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    disabled={loading}
-                    autoComplete="current-password"
-                />
-                <button
-                    type="button"
-                    className="btn btn-outline-secondary"
-                    onClick={() => setShowPassword(!showPassword)}
-                    tabIndex={-1}
-                    title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                >
-                  <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
-                </button>
-                {touched.password && errors.password && (
-                    <div className="invalid-feedback">{errors.password}</div>
-                )}
-              </div>
-            </div>
-
-            {/* Ghi nhớ đăng nhập */}
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <div className="form-check">
-                <input
-                    className="form-check-input"
-                    type="checkbox"
-                    id="rememberMe"
-                    name="rememberMe"
-                    checked={formData.rememberMe}
-                    onChange={handleChange}
-                    disabled={loading}
-                />
-                <label className="form-check-label small text-secondary" htmlFor="rememberMe">
-                  Ghi nhớ đăng nhập
-                </label>
-              </div>
-            </div>
-
-            {/* Nút Submit */}
-            <button
-                className="btn btn-primary w-100 mb-3 fw-semibold py-2 shadow-sm"
-                type="submit"
+              <input
+                name="password"
+                className={`form-control ${
+                  touched.password && errors.password
+                    ? "is-invalid"
+                    : touched.password && !errors.password && formData.password
+                    ? "is-valid"
+                    : ""
+                }`}
+                type={showPassword ? "text" : "password"}
+                placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+                value={formData.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 disabled={loading}
-            >
-              {loading ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2" role="status" />
-                    Đang xác thực...
-                  </>
-              ) : (
-                  <>
-                    <i className="bi bi-box-arrow-in-right me-1" />
-                    Đăng nhập
-                  </>
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex={-1}
+                title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              >
+                <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} />
+              </button>
+              {touched.password && errors.password && (
+                <div className="invalid-feedback">{errors.password}</div>
               )}
+            </div>
+          </div>
+
+          {/* Ghi nhớ đăng nhập */}
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="form-check">
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="rememberMe"
+                name="rememberMe"
+                checked={formData.rememberMe}
+                onChange={handleChange}
+                disabled={loading}
+              />
+              <label className="form-check-label small text-secondary" htmlFor="rememberMe">
+                Ghi nhớ đăng nhập
+              </label>
+            </div>
+          </div>
+
+          {/* Nút Submit */}
+          <button
+            className="btn btn-primary w-100 mb-3 fw-semibold py-2 shadow-sm"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" role="status" />
+                Đang xác thực...
+              </>
+            ) : (
+              <>
+                <i className="bi bi-box-arrow-in-right me-1" />
+                Đăng nhập
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Tài khoản dùng thử / Demo Quick Fill */}
+        <div className="bg-light p-2 rounded mb-3 border">
+          <div className="small fw-semibold text-secondary mb-1">
+            <i className="bi bi-info-circle me-1" />
+            Tài khoản mẫu để thử nghiệm:
+          </div>
+          <div className="d-flex gap-2 flex-wrap">
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-primary py-0 px-2 small"
+              onClick={() => handleQuickFill("admin@example.com", "password123")}
+              disabled={loading}
+            >
+              Admin (password123)
             </button>
-          </form>
-
-          {/* Tài khoản dùng thử / Demo Quick Fill */}
-          <div className="bg-light p-2 rounded mb-3 border">
-            <div className="small fw-semibold text-secondary mb-1">
-              <i className="bi bi-info-circle me-1" />
-              Tài khoản mẫu để thử nghiệm:
-            </div>
-            <div className="d-flex gap-2 flex-wrap">
-              <button
-                  type="button"
-                  className="btn btn-sm btn-outline-primary py-0 px-2 small"
-                  onClick={() => handleQuickFill("admin@example.com", "password123")}
-                  disabled={loading}
-              >
-                Admin (password123)
-              </button>
-              <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary py-0 px-2 small"
-                  onClick={() => handleQuickFill("demo@gmail.com", "123456")}
-                  disabled={loading}
-              >
-                Demo (123456)
-              </button>
-            </div>
-          </div>
-
-          <div className="text-center small text-secondary">
-            Chưa có tài khoản?{" "}
-            <Link to="/dang-ky" className="text-decoration-none fw-semibold">
-              Đăng ký ngay
-            </Link>
-          </div>
-
-          <hr className="my-3" />
-
-          <div className="text-center">
-            <Link to="/" className="text-secondary small text-decoration-none d-inline-flex align-items-center">
-              <i className="bi bi-arrow-left me-1" />
-              Về trang chủ
-            </Link>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary py-0 px-2 small"
+              onClick={() => handleQuickFill("demo@gmail.com", "123456")}
+              disabled={loading}
+            >
+              Demo (123456)
+            </button>
           </div>
         </div>
+
+        <div className="text-center small text-secondary">
+          Chưa có tài khoản?{" "}
+          <Link to="/dang-ky" className="text-decoration-none fw-semibold">
+            Đăng ký ngay
+          </Link>
+        </div>
+
+        <hr className="my-3" />
+
+        <div className="text-center">
+          <Link to="/" className="text-secondary small text-decoration-none d-inline-flex align-items-center">
+            <i className="bi bi-arrow-left me-1" />
+            Về trang chủ
+          </Link>
+        </div>
       </div>
+    </div>
   );
 }
