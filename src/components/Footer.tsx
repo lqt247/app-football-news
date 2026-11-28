@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
 import logo from "../assets/images/logo.png";
+import { CATEGORIES } from "../data/categories";
+
+// chia 12 danh muc thanh 2 cot
+const firstHalf = CATEGORIES.slice(0, 6);
+const secondHalf = CATEGORIES.slice(6);
 
 export function Footer() {
   return (
@@ -11,6 +16,7 @@ export function Footer() {
             <ul className="list-unstyled">
               <li className="mb-2"><Link to="/" className="link-dark text-decoration-none">Trang chủ</Link></li>
               <li className="mb-2"><Link to="/tin-tuc" className="link-dark text-decoration-none">Tin tức</Link></li>
+              <li className="mb-2"><Link to="/danh-muc" className="link-dark text-decoration-none">Danh mục</Link></li>
               <li className="mb-2"><Link to="/lich-thi-dau" className="link-dark text-decoration-none">Lịch thi đấu</Link></li>
               <li className="mb-2"><Link to="/dang-nhap" className="link-dark text-decoration-none">Đăng nhập</Link></li>
             </ul>
@@ -18,19 +24,25 @@ export function Footer() {
 
           <div className="col">
             <ul className="list-unstyled">
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Trong nước</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Ngoài nuoc</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Đội tuyển</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Chuyển nhượng</a></li>
+              {firstHalf.map((c) => (
+                <li className="mb-2" key={c.id}>
+                  <Link to={"/danh-muc/" + c.id} className="link-dark text-decoration-none">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div className="col">
             <ul className="list-unstyled">
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Ngoại hạng Anh</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Quỷ đỏ (MU)</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Lukaku</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">World Cup</a></li>
+              {secondHalf.map((c) => (
+                <li className="mb-2" key={c.id}>
+                  <Link to={"/danh-muc/" + c.id} className="link-dark text-decoration-none">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

@@ -1,18 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useNews } from "../hooks/useNews";
 import { useArticleImage } from "../hooks/useArticleImage";
 import NewsCard from "../components/NewsCard";
 import SideBar from "../components/SideBar";
+import CategorySection from "../components/CategorySection";
+import { CATEGORIES } from "../data/categories";
+import type { Category } from "../data/categories";
+import { fetchFootballNews } from "../services/rssAPI";
+import type { NewsItem } from "../types/news";
 
 const STEP = 4; // 4 bai viet
+
+// moi khoi tin theo danh muc gom danh muc va vai bai viet
+interface SectionData {
+  category: Category;
+  items: NewsItem[];
+}
 
 export default function Home() {
   const { news, loading } = useNews();
   const [count, setCount] = useState<number>(STEP);
+  const [sections, setSections] = useState<SectionData[]>([]);
 
   // hero anh
   const heroImage = useArticleImage(news[0]?.link);
+
+  // lay tin cua 2 danh muc dau tien
+  useEffect(() => {
+    const loadSections = async () => {
+      const picked = CATEGORIES.slice(0, 2);
+      const list: SectionData[] = [];
+      for (let i = 0; i < picked.length; i++) {
+        const data = await fetchFootballNews(picked[i].feed);
+        list.push({ category: picked[i], items: data.slice(0, 4) });
+      }
+      setSections(list);
+    };
+
+    loadSections();
+  }, []);
 
   if (loading) {
     return (
@@ -95,6 +122,16 @@ export default function Home() {
             <SideBar items={side} />
           </aside>
         </div>
+
+        {/* tin theo danh muc */}
+        {sections.map((s) => (
+          <CategorySection
+            key={s.category.id}
+            title={s.category.name}
+            id={s.category.id}
+            items={s.items}
+          />
+        ))}
       </div>
   );
 }
