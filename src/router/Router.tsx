@@ -3,6 +3,8 @@ import Layout from "./Layout";
 import Home from "../pages/Home";
 import News from "../pages/News";
 import NewsDetail from "../pages/NewsDetail";
+import CategoryList from "../pages/CategoryList";
+import CategoryNews from "../pages/CategoryNews";
 import Favorites from "../pages/Favorites";
 import Fixtures from "../pages/Fixtures";
 import Profile from "../pages/Profile";
@@ -27,6 +29,8 @@ export default function Router() {
                 <Route path="/" element={<Home />} />
                 <Route path="/tin-tuc" element={<News />} />
                 <Route path="/tin-tuc/:id" element={<NewsDetail />} />
+                <Route path="/danh-muc" element={<CategoryList />} />
+                <Route path="/danh-muc/:id" element={<CategoryNews />} />
                 <Route path="/yeu-thich" element={<Favorites />} />
                 <Route path="/lich-thi-dau" element={<Fixtures />} />
                 <Route path="/ho-so" element={<Profile />} />

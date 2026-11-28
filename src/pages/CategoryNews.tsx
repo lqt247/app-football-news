@@ -35,14 +35,19 @@ export default function CategoryNews() {
     return (
       <div className="container py-4">
         <p>Không tìm thấy danh mục này.</p>
-        <Link to="/danh-muc">Về trang Danh mục</Link>
+
+        <Link to="/danh-muc" className="text-decoration-none small text-secondary d-inline-flex align-items-center" >
+          <i className="bi bi-arrow-left me-1" /> Về trang Danh mục
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="container py-4">
-      <Link to="/danh-muc">← Tất cả danh mục</Link>
+      <Link to="/danh-muc" className="text-decoration-none small text-secondary d-inline-flex align-items-center" >
+        <i className="bi bi-arrow-left me-1" /> Tất cả danh mục
+      </Link>
       <h1 className="my-3">{category.name}</h1>
 
       {loading && <p>Đang tải tin...</p>}

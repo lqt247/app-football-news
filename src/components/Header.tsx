@@ -46,6 +46,11 @@ export default function Header() {
                             </NavLink>
                         </li>
                         <li className="nav-item">
+                            <NavLink className="nav-link" to="/danh-muc">
+                                Danh mục
+                            </NavLink>
+                        </li>
+                        <li className="nav-item">
                             <NavLink className="nav-link" to="/lich-thi-dau">
                                 Lịch thi đấu
                             </NavLink>
