@@ -4,20 +4,32 @@ import { CATEGORIES } from "../data/categories";
 export default function CategoryList() {
   return (
     <div className="container py-4">
-      <h1 className="h3 fw-bold mb-1">Danh mục tin tức</h1>
-      <p className="text-secondary mb-4">
-        Chọn một danh mục để xem tin mới nhất
+
+      <div className="bg-success text-white p-4  mb-4">
+        <h1 className="fw-bold">Danh mục tin tức</h1>
+        <p className="mb-0">
+          Chọn một danh mục để xem tin mới nhất từ BongDa.com.vn
+        </p>
+      </div>
+
+      <p className="text-secondary mb-3">
+        Có <strong>{CATEGORIES.length}</strong> danh mục
       </p>
 
-      <div className="row row-cols-1 row-cols-md-2 mb-4 g-4">
+
+
+        <div className="row row-cols-1 row-cols-2 row-3 g-3 ">
         {CATEGORIES.map((c) => (
           <div className="col" key={c.id}>
             <Link to={"/danh-muc/" + c.id} className="text-decoration-none">
-              <div className="card shadow-sm ">
-                <div className="card-body d-flex justify-content-between ">
-                  <h2 className="h5 mb-0 text-dark">{c.name}</h2>
-                  <i className="bi bi-chevron-right text-success" />
-                </div>
+               <div className="card  border-0 h-100 news-card">
+                 <div className="card-body d-flex align-items-center gap-3">
+                         <i className="bi bi-newspaper text-success" />
+                      <h2 className="h6 mb-0 text-dark flex-grow-1">
+                            {c.name}
+                      </h2>
+                        <i className="bi bi-chevron-right text-secondary" />
+                    </div>
               </div>
             </Link>
           </div>
