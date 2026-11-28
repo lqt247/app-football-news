@@ -47,12 +47,13 @@ export function Footer() {
           </div>
 
           <div className="col">
-            <ul className="list-unstyled">
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Giới thiệu</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Liên hệ</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Điều khoản</a></li>
-              <li className="mb-2"><a href="#" className="link-dark text-decoration-none">Chính sách bảo mật</a></li>
-            </ul>
+        <div className="col">
+          <ul className="list-unstyled">
+            <li className="mb-2"><Link to="/gioi-thieu" className="link-dark text-decoration-none">Giới thiệu</Link></li>
+            <li className="mb-2"><Link to="/lien-he" className="link-dark text-decoration-none">Liên hệ</Link></li>
+            <li className="mb-2"><Link to="/dieu-khoan" className="link-dark text-decoration-none">Điều khoản và chính sách</Link></li>
+          </ul>
+        </div>
           </div>
         </div>
 

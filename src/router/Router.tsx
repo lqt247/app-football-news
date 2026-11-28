@@ -12,6 +12,10 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import ErrorPage from "./ErrorPage";
 
+import About from "../pages/About";
+import Contact from "../pages/Contact";
+import Policy from "../pages/Policy";
+
 export default function Router() {
     return (
         <Routes>
@@ -34,6 +38,9 @@ export default function Router() {
                 <Route path="/yeu-thich" element={<Favorites />} />
                 <Route path="/lich-thi-dau" element={<Fixtures />} />
                 <Route path="/ho-so" element={<Profile />} />
+                <Route path="/gioi-thieu" element={<About />} />
+                <Route path="/lien-he" element={<Contact />} />
+                <Route path="/dieu-khoan" element={<Policy />} />
                 <Route path="*" element={<ErrorPage />} />
             </Route>
         </Routes>
