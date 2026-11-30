@@ -60,13 +60,18 @@ const initialState: AuthState = {
   loading: false,
   error: null,
   successMessage: null,
+  authPrompt: {
+    isOpen: false,
+    message: "",
+    redirectFrom: undefined,
+  },
 };
 
 // Async thunk: Dang nhap
 export const loginThunk = createAsyncThunk<
-    User,
-    { identifier: string; password: string },
-    { rejectValue: string }
+  User,
+  { identifier: string; password: string },
+  { rejectValue: string }
 >("auth/login", async ({ identifier, password }, { rejectWithValue }) => {
   // Giả lập network delay 400ms cho UX chân thực
   await new Promise((resolve) => setTimeout(resolve, 400));
@@ -76,9 +81,9 @@ export const loginThunk = createAsyncThunk<
 
   const users = getStoredUsers();
   const found = users.find(
-      (u) =>
-          (u.email.toLowerCase() === trimmedId || u.name.toLowerCase() === trimmedId) &&
-          u.password === trimmedPassword
+    (u) =>
+      (u.email.toLowerCase() === trimmedId || u.name.toLowerCase() === trimmedId) &&
+      u.password === trimmedPassword
   );
 
   if (!found) {
@@ -100,9 +105,9 @@ export const loginThunk = createAsyncThunk<
 
 // Async thunk: Dang ky
 export const registerThunk = createAsyncThunk<
-    User,
-    { name: string; email: string; password: string },
-    { rejectValue: string }
+  User,
+  { name: string; email: string; password: string },
+  { rejectValue: string }
 >("auth/register", async ({ name, email, password }, { rejectWithValue }) => {
   await new Promise((resolve) => setTimeout(resolve, 400));
 
@@ -113,9 +118,9 @@ export const registerThunk = createAsyncThunk<
   const users = getStoredUsers();
 
   const isDuplicate = users.some(
-      (u) =>
-          u.email.toLowerCase() === trimmedEmail ||
-          u.name.toLowerCase() === trimmedName.toLowerCase()
+    (u) =>
+      u.email.toLowerCase() === trimmedEmail ||
+      u.name.toLowerCase() === trimmedName.toLowerCase()
   );
 
   if (isDuplicate) {
@@ -149,9 +154,9 @@ export const registerThunk = createAsyncThunk<
 
 // Async thunk: Cập nhật thông tin hồ sơ
 export const updateProfileThunk = createAsyncThunk<
-    User,
-    { name: string; avatar?: string },
-    { rejectValue: string }
+  User,
+  { name: string; avatar?: string },
+  { rejectValue: string }
 >("auth/updateProfile", async ({ name, avatar }, { getState, rejectWithValue }) => {
   await new Promise((resolve) => setTimeout(resolve, 300));
   const trimmedName = name.trim();
@@ -190,9 +195,9 @@ export const updateProfileThunk = createAsyncThunk<
 
 // Async thunk: Đổi mật khẩu
 export const changePasswordThunk = createAsyncThunk<
-    string,
-    { currentPassword: string; newPassword: string },
-    { rejectValue: string }
+  string,
+  { currentPassword: string; newPassword: string },
+  { rejectValue: string }
 >("auth/changePassword", async ({ currentPassword, newPassword }, { getState, rejectWithValue }) => {
   await new Promise((resolve) => setTimeout(resolve, 300));
 
@@ -241,6 +246,23 @@ const authSlice = createSlice({
     },
     setAuthSuccess: (state, action: PayloadAction<string | null>) => {
       state.successMessage = action.payload;
+    },
+    openAuthPrompt: (
+      state,
+      action: PayloadAction<{ message: string; redirectFrom?: string }>
+    ) => {
+      state.authPrompt = {
+        isOpen: true,
+        message: action.payload.message,
+        redirectFrom: action.payload.redirectFrom,
+      };
+    },
+    closeAuthPrompt: (state) => {
+      state.authPrompt = {
+        isOpen: false,
+        message: "",
+        redirectFrom: undefined,
+      };
     },
   },
   extraReducers: (builder) => {
@@ -313,5 +335,12 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearAuthStatus, setAuthError, setAuthSuccess } = authSlice.actions;
+export const {
+  logout,
+  clearAuthStatus,
+  setAuthError,
+  setAuthSuccess,
+  openAuthPrompt,
+  closeAuthPrompt,
+} = authSlice.actions;
 export default authSlice.reducer;

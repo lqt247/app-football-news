@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { fetchFootballNews } from "../services/rssAPI";
 import { useArticleImage } from "../hooks/useArticleImage";
 import type { NewsItem } from "../types/news";
@@ -7,16 +7,17 @@ import { NEWS as FALLBACK_NEWS } from "../data/new";
 import NewsCard from "../components/NewsCard";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { toggleFavorite } from "../store/favoritesSlice";
+import { openAuthPrompt } from "../store/authSlice";
 
 // Component hiển thị dạng hàng ngang (List View)
 function NewsListItem({ item }: { item: NewsItem }) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const isFav = useAppSelector((state) =>
-    state.favorites.items.some((fav) => fav.id === item.id)
+  const isFav = useAppSelector(
+    (state) =>
+      isAuthenticated && state.favorites.items.some((fav) => fav.id === item.id)
   );
 
   const dynamicImage = useArticleImage(item.link);
@@ -24,13 +25,13 @@ function NewsListItem({ item }: { item: NewsItem }) {
 
   const handleFavoriteClick = () => {
     if (!isAuthenticated) {
-      alert("Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích!");
-      navigate("/dang-nhap", {
-        state: {
-          from: location,
-          message: "Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích.",
-        },
-      });
+      dispatch(
+        openAuthPrompt({
+          message:
+            "Bạn cần đăng nhập tài khoản để lưu bài viết vào danh sách yêu thích.",
+          redirectFrom: `${location.pathname}${location.search}`,
+        })
+      );
       return;
     }
     dispatch(toggleFavorite(item));
