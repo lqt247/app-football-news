@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { fetchFootballNews } from "../services/rssAPI";
 import { useArticleImage } from "../hooks/useArticleImage";
 import type { NewsItem } from "../types/news";
@@ -117,15 +117,25 @@ function NewsListItem({ item }: { item: NewsItem }) {
 }
 
 export default function News() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryFromUrl = searchParams.get("q") || "";
+
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isFallback, setIsFallback] = useState<boolean>(false);
 
-  // Bộ lọc & tìm kiếm
-  const [searchTerm, setSearchTerm] = useState<string>("");
+  // Bộ lọc & tìm kiếm (hỗ trợ đồng bộ query param ?q=)
+  const [searchTerm, setSearchTerm] = useState<string>(queryFromUrl);
+  const [prevUrlQuery, setPrevUrlQuery] = useState<string>(queryFromUrl);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "title">("newest");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // Cập nhật searchTerm khi người dùng bấm liên kết từ Footer (?q=...)
+  if (queryFromUrl !== prevUrlQuery) {
+    setPrevUrlQuery(queryFromUrl);
+    setSearchTerm(queryFromUrl);
+  }
 
   // Phân trang
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -224,6 +234,9 @@ export default function News() {
   const handleSearchChange = (val: string) => {
     setSearchTerm(val);
     setCurrentPage(1);
+    if (!val && searchParams.has("q")) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   const handleCategoryChange = (cat: string) => {
@@ -260,6 +273,9 @@ export default function News() {
     setSelectedCategory("all");
     setSortBy("newest");
     setCurrentPage(1);
+    if (searchParams.has("q")) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   return (
