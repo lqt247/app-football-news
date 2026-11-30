@@ -1,19 +1,33 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import logo from "../assets/images/logo.png";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
-import { logout } from "../store/authSlice";
+import { logout, openAuthPrompt } from "../store/authSlice";
 import { toggleTheme } from "../store/themeSlice";
 
 export default function Header() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const { isAuthenticated, currentUser } = useAppSelector((state) => state.auth);
-    const favoritesCount = useAppSelector((state) => state.favorites.items.length);
+    const favoritesCount = useAppSelector((state) =>
+        isAuthenticated ? state.favorites.items.length : 0
+    );
     const themeMode = useAppSelector((state) => state.theme.mode);
 
     const handleLogout = () => {
         dispatch(logout());
         navigate("/");
+    };
+
+    const handleFavoritesClick = (e: React.MouseEvent) => {
+        if (!isAuthenticated) {
+            e.preventDefault();
+            dispatch(
+                openAuthPrompt({
+                    message: "Bạn cần đăng nhập tài khoản để xem danh sách bài viết yêu thích.",
+                    redirectFrom: "/yeu-thich",
+                })
+            );
+        }
     };
 
     return (
@@ -46,17 +60,16 @@ export default function Header() {
                             </NavLink>
                         </li>
                         <li className="nav-item">
-                            <NavLink className="nav-link" to="/danh-muc">
-                                Danh mục
-                            </NavLink>
-                        </li>
-                        <li className="nav-item">
                             <NavLink className="nav-link" to="/lich-thi-dau">
                                 Lịch thi đấu
                             </NavLink>
                         </li>
                         <li className="nav-item">
-                            <NavLink className="nav-link d-flex align-items-center gap-1" to="/yeu-thich">
+                            <NavLink
+                                className="nav-link d-flex align-items-center gap-1"
+                                to="/yeu-thich"
+                                onClick={handleFavoritesClick}
+                            >
                                 <i className="bi bi-heart text-danger" />
                                 Yêu thích
                                 {favoritesCount > 0 && (

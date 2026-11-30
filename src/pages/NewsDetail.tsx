@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { fetchArticle } from "../services/articleApi";
 import type { ArticleDetail } from "../services/articleApi";
 import { fetchFootballNews } from "../services/rssAPI";
@@ -7,6 +7,7 @@ import type { NewsItem } from "../types/news";
 import { NEWS as FALLBACK_NEWS } from "../data/new";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { toggleFavorite } from "../store/favoritesSlice";
+import { openAuthPrompt } from "../store/authSlice";
 import CommentSection from "../components/CommentSection";
 import NewsCard from "../components/NewsCard";
 import SideBar from "../components/SideBar";
@@ -31,7 +32,6 @@ function getRelatedArticles(allItems: NewsItem[], current: NewsItem): NewsItem[]
 
 function NewsDetailContent({ id }: { id?: string }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
@@ -51,20 +51,22 @@ function NewsDetailContent({ id }: { id?: string }) {
   const [copied, setCopied] = useState<boolean>(false);
   const [relatedNews, setRelatedNews] = useState<NewsItem[]>([]);
 
-  // Kiểm tra bài viết đã được yêu thích chưa
+  // Kiểm tra bài viết đã được yêu thích chưa (chỉ tính khi đã đăng nhập)
   const isFav = useAppSelector((state) =>
-    news ? state.favorites.items.some((fav) => fav.id === news.id) : false
+    isAuthenticated && news
+      ? state.favorites.items.some((fav) => fav.id === news.id)
+      : false
   );
 
   const handleToggleFavorite = () => {
     if (!isAuthenticated) {
-      alert("Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích!");
-      navigate("/dang-nhap", {
-        state: {
-          from: location,
-          message: "Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích.",
-        },
-      });
+      dispatch(
+        openAuthPrompt({
+          message:
+            "Bạn cần đăng nhập tài khoản để lưu bài viết vào danh sách yêu thích.",
+          redirectFrom: `${location.pathname}${location.search}`,
+        })
+      );
       return;
     }
     if (news) {
