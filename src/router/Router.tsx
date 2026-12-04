@@ -11,6 +11,7 @@ import Profile from "../pages/Profile";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import ErrorPage from "./ErrorPage";
+import Predictions from "../pages/Predictions";
 
 import About from "../pages/About";
 import Contact from "../pages/Contact";
@@ -42,6 +43,7 @@ export default function Router() {
                 <Route path="/lien-he" element={<Contact />} />
                 <Route path="/dieu-khoan" element={<Policy />} />
                 <Route path="*" element={<ErrorPage />} />
+                <Route path="/du-doan" element={<Predictions />} />
             </Route>
         </Routes>
     );
