@@ -51,6 +51,11 @@ export default function Header() {
                             </NavLink>
                         </li>
                         <li className="nav-item">
+                            <NavLink className="nav-link" to="/du-doan">
+                                Dự đoán
+                            </NavLink>
+                        </li>
+                        <li className="nav-item">
                             <NavLink className="nav-link d-flex align-items-center gap-1" to="/yeu-thich">
                                 <i className="bi bi-heart text-danger" />
                                 Yêu thích
