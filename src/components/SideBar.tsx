@@ -1,164 +1,198 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { NewsItem } from "../types/news";
-import { MATCHES } from "../data/footballData";
+import { MATCHES, STANDINGS } from "../data/footballData";
 
 interface SideBarProps {
-    items: NewsItem[];
+  articles?: NewsItem[];
+  showMatches?: boolean;
+  showMiniStandings?: boolean;
 }
 
-export default function SideBar({ items }: SideBarProps) {
-    // lay 3 tran sap dien ra de hien o cot phai
-    const upcomingMatches = MATCHES.filter((m) => m.status === "UPCOMING").slice(0, 3);
-    const featuredMatch = upcomingMatches[0];
+export default function SideBar({
+  articles = [],
+  showMatches = true,
+  showMiniStandings = true,
+}: SideBarProps) {
+  const [miniLeague, setMiniLeague] = useState<"epl" | "vleague">("epl");
 
-    const [vote, setVote] = useState<string | null>(() => {
-        if (!featuredMatch) return null;
-        return localStorage.getItem(`vote_${featuredMatch.id}`);
-    });
+  // Lấy tối đa 3 trận đang Live hoặc Sắp diễn ra
+  const spotlightMatches = MATCHES.filter(
+    (m) => m.status === "LIVE" || m.status === "UPCOMING"
+  ).slice(0, 3);
 
-    const handleVote = (choice: string) => {
-        if (!featuredMatch) return;
-        setVote(choice);
-        localStorage.setItem(`vote_${featuredMatch.id}`, choice);
-    };
+  // Top 5 Bảng xếp hạng mini
+  const topStandings = (STANDINGS[miniLeague] || []).slice(0, 5);
 
-    // tinh ti le phan tram binh chon
-    const homeCount = 18 + (vote === "home" ? 1 : 0);
-    const drawCount = 7 + (vote === "draw" ? 1 : 0);
-    const awayCount = 11 + (vote === "away" ? 1 : 0);
-    const totalVotes = homeCount + drawCount + awayCount;
-
-    const homePercent = Math.round((homeCount / totalVotes) * 100);
-    const drawPercent = Math.round((drawCount / totalVotes) * 100);
-    const awayPercent = 100 - homePercent - drawPercent;
-
-    return (
-        <div>
-            {/* danh sach bai doc nhieu */}
-            <section className="card border-0 shadow-sm mb-4">
-                <div className="card-body">
-                    <h2 className="h4 mb-3 border-bottom fw-bold text-success pb-2">
-                        Đọc nhiều
-                    </h2>
-                    <ol className="list mb-0 ps-0">
-                        {items.map((n, i) => (
-                            <li
-                                key={n.id}
-                                className={`d-flex gap-3 py-3 ${i > 0 ? "border-top" : ""}`}
-                            >
-                <span
-                    className="rank fs-4 fw-bold text-muted"
-                    aria-hidden="true"
-                    style={{ minWidth: "25px" }}
+  return (
+    <div className="d-flex flex-column gap-4">
+      {/* Widget 1: Tin đọc nhiều */}
+      {articles.length > 0 && (
+        <section className="card border-0 shadow-sm rounded-3 overflow-hidden">
+          <div className="card-body">
+            <h2 className="h5 mb-3 pb-2 border-bottom fw-bold text-success d-flex align-items-center gap-2">
+              <i className="bi bi-fire text-danger" />
+              Đọc nhiều
+            </h2>
+            <ol className="list-unstyled mb-0">
+              {articles.map((n, i) => (
+                <li
+                  key={n.id}
+                  className={`d-flex gap-3 py-2 ${i > 0 ? "border-top pt-3" : ""}`}
                 >
-                  {i + 1}
-                </span>
-                                <div>
-                                    <div className="fw-semibold">
-                                        <Link
-                                            to={`/tin-tuc/${n.id}`}
-                                            state={{ article: n }}
-                                            className="text-decoration-none text-dark hover-link"
-                                        >
-                                            {n.title}
-                                        </Link>
-                                    </div>
-                                    <small className="text-secondary">
-                                        {new Date(n.pubDate).toLocaleDateString("vi-VN")}
-                                    </small>
-                                </div>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            </section>
-
-            {/* lich thi dau sap toi */}
-            <section className="card border-0 shadow-sm mb-4">
-                <div className="card-body">
-                    <div className="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                        <h2 className="h5 mb-0 fw-bold text-success">Lịch đấu sắp tới</h2>
-                        <Link
-                            to="/lich-thi-dau"
-                            className="small text-decoration-none text-success"
-                        >
-                            Xem hết
-                        </Link>
+                  <span
+                    className={`fs-4 fw-bold ${
+                      i < 3 ? "text-success" : "text-muted"
+                    }`}
+                    aria-hidden="true"
+                    style={{ minWidth: "24px" }}
+                  >
+                    {i + 1}
+                  </span>
+                  <div>
+                    <div className="fw-semibold small lh-sm mb-1">
+                      <Link
+                        to={`/tin-tuc/${n.id}`}
+                        state={{ article: n }}
+                        className="text-decoration-none text-dark hover-link line-clamp-2"
+                      >
+                        {n.title}
+                      </Link>
                     </div>
+                    <small className="text-secondary" style={{ fontSize: "0.75rem" }}>
+                      <i className="bi bi-clock me-1" />
+                      {new Date(n.pubDate).toLocaleDateString("vi-VN")}
+                    </small>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
-                    {upcomingMatches.map((m) => (
-                        <div key={m.id} className="py-2 border-bottom last-border-0">
-                            <div className="d-flex justify-content-between small text-secondary mb-1">
-                                <span>{m.leagueName}</span>
-                                <span>
-                  {m.date} - {m.time}
-                </span>
-                            </div>
-                            <div className="d-flex justify-content-between align-items-center fw-semibold small">
-                                <span>{m.homeTeam}</span>
-                                <span className="badge bg-light text-dark border">vs</span>
-                                <span>{m.awayTeam}</span>
-                            </div>
-                        </div>
-                    ))}
+      {/* Widget 2: Trận cầu tâm điểm */}
+      {showMatches && spotlightMatches.length > 0 && (
+        <section className="card border-0 shadow-sm rounded-3 overflow-hidden">
+          <div className="card-body">
+            <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <h2 className="h5 mb-0 fw-bold text-success d-flex align-items-center gap-2">
+                <i className="bi bi-calendar-event text-primary" />
+                Tâm điểm
+              </h2>
+              <Link
+                to="/lich-thi-dau"
+                className="small text-decoration-none fw-semibold text-success"
+              >
+                Tất cả <i className="bi bi-arrow-right" />
+              </Link>
+            </div>
+
+            <div className="d-flex flex-column gap-2">
+              {spotlightMatches.map((m) => (
+                <div
+                  key={m.id}
+                  className="p-2 rounded-2 bg-light border d-flex flex-column gap-1"
+                >
+                  <div className="d-flex justify-content-between align-items-center small">
+                    <span className="text-secondary fw-semibold" style={{ fontSize: "0.75rem" }}>
+                      {m.leagueName}
+                    </span>
+                    {m.status === "LIVE" ? (
+                      <span className="badge bg-danger live-indicator" style={{ fontSize: "0.7rem" }}>
+                        LIVE {m.liveMinute}
+                      </span>
+                    ) : (
+                      <span className="text-primary fw-semibold" style={{ fontSize: "0.75rem" }}>
+                        {m.time} · {m.date}
+                      </span>
+                    )}
+                  </div>
+                  <div className="d-flex justify-content-between align-items-center fw-bold small">
+                    <span className="text-truncate" style={{ maxWidth: "40%" }}>
+                      {m.homeTeam}
+                    </span>
+                    <span className="badge bg-dark text-white px-2">
+                      {m.status === "LIVE" ? `${m.homeScore} - ${m.awayScore}` : "vs"}
+                    </span>
+                    <span className="text-truncate text-end" style={{ maxWidth: "40%" }}>
+                      {m.awayTeam}
+                    </span>
+                  </div>
                 </div>
-            </section>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-            {/* binh chon ket qua tran tam diem */}
-            {featuredMatch && (
-                <section className="card border-0 shadow-sm">
-                    <div className="card-body">
-                        <h2 className="h5 mb-2 border-bottom fw-bold text-success pb-2">
-                            Dự đoán trận tâm điểm
-                        </h2>
-                        <p className="small fw-semibold mb-3">
-                            {featuredMatch.homeTeam} vs {featuredMatch.awayTeam}
-                        </p>
+      {/* Widget 3: Bảng xếp hạng Mini */}
+      {showMiniStandings && topStandings.length > 0 && (
+        <section className="card border-0 shadow-sm rounded-3 overflow-hidden">
+          <div className="card-body">
+            <div className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+              <h2 className="h5 mb-0 fw-bold text-success d-flex align-items-center gap-2">
+                <i className="bi bi-trophy-fill text-warning" />
+                BXH Top 5
+              </h2>
+              <div className="btn-group btn-group-sm">
+                <button
+                  type="button"
+                  className={`btn py-0 px-2 small ${
+                    miniLeague === "epl" ? "btn-success" : "btn-outline-secondary"
+                  }`}
+                  onClick={() => setMiniLeague("epl")}
+                >
+                  NHA
+                </button>
+                <button
+                  type="button"
+                  className={`btn py-0 px-2 small ${
+                    miniLeague === "vleague" ? "btn-success" : "btn-outline-secondary"
+                  }`}
+                  onClick={() => setMiniLeague("vleague")}
+                >
+                  V-League
+                </button>
+              </div>
+            </div>
 
-                        <div className="d-grid gap-2">
-                            <button
-                                type="button"
-                                className={`btn btn-sm d-flex justify-content-between ${
-                                    vote === "home" ? "btn-success" : "btn-outline-secondary"
-                                }`}
-                                onClick={() => handleVote("home")}
-                            >
-                                <span>{featuredMatch.homeTeam} thắng</span>
-                                {vote && <span>{homePercent}%</span>}
-                            </button>
+            <div className="table-responsive">
+              <table className="table table-sm table-hover align-middle mb-2 text-center small">
+                <thead>
+                  <tr className="text-secondary">
+                    <th>#</th>
+                    <th className="text-start">Đội</th>
+                    <th>Tr</th>
+                    <th className="text-primary">Đ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topStandings.map((team) => (
+                    <tr key={team.team}>
+                      <td className="fw-bold">{team.rank}</td>
+                      <td className="text-start fw-semibold text-truncate" style={{ maxWidth: 135 }}>
+                        {team.team}
+                      </td>
+                      <td>{team.played}</td>
+                      <td className="fw-bold text-primary">{team.points}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                            <button
-                                type="button"
-                                className={`btn btn-sm d-flex justify-content-between ${
-                                    vote === "draw" ? "btn-success" : "btn-outline-secondary"
-                                }`}
-                                onClick={() => handleVote("draw")}
-                            >
-                                <span>Hòa</span>
-                                {vote && <span>{drawPercent}%</span>}
-                            </button>
-
-                            <button
-                                type="button"
-                                className={`btn btn-sm d-flex justify-content-between ${
-                                    vote === "away" ? "btn-success" : "btn-outline-secondary"
-                                }`}
-                                onClick={() => handleVote("away")}
-                            >
-                                <span>{featuredMatch.awayTeam} thắng</span>
-                                {vote && <span>{awayPercent}%</span>}
-                            </button>
-                        </div>
-
-                        {vote && (
-                            <div className="small text-secondary mt-2">
-                                Tổng cộng {totalVotes} lượt bình chọn
-                            </div>
-                        )}
-                    </div>
-                </section>
-            )}
-        </div>
-    );
+            <div className="text-center">
+              <Link
+                to="/lich-thi-dau"
+                className="small text-decoration-none fw-semibold text-success"
+              >
+                Xem bảng xếp hạng đầy đủ <i className="bi bi-arrow-right" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
 }

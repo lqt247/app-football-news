@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { fetchFootballNews } from "../services/rssAPI";
 import { useArticleImage } from "../hooks/useArticleImage";
 import type { NewsItem } from "../types/news";
@@ -7,16 +7,17 @@ import { NEWS as FALLBACK_NEWS } from "../data/new";
 import NewsCard from "../components/NewsCard";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { toggleFavorite } from "../store/favoritesSlice";
+import { openAuthPrompt } from "../store/authSlice";
 
 // Component hiển thị dạng hàng ngang (List View)
 function NewsListItem({ item }: { item: NewsItem }) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const isFav = useAppSelector((state) =>
-    state.favorites.items.some((fav) => fav.id === item.id)
+  const isFav = useAppSelector(
+    (state) =>
+      isAuthenticated && state.favorites.items.some((fav) => fav.id === item.id)
   );
 
   const dynamicImage = useArticleImage(item.link);
@@ -24,13 +25,13 @@ function NewsListItem({ item }: { item: NewsItem }) {
 
   const handleFavoriteClick = () => {
     if (!isAuthenticated) {
-      alert("Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích!");
-      navigate("/dang-nhap", {
-        state: {
-          from: location,
-          message: "Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích.",
-        },
-      });
+      dispatch(
+        openAuthPrompt({
+          message:
+            "Bạn cần đăng nhập tài khoản để lưu bài viết vào danh sách yêu thích.",
+          redirectFrom: `${location.pathname}${location.search}`,
+        })
+      );
       return;
     }
     dispatch(toggleFavorite(item));
@@ -117,15 +118,25 @@ function NewsListItem({ item }: { item: NewsItem }) {
 }
 
 export default function News() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryFromUrl = searchParams.get("q") || "";
+
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isFallback, setIsFallback] = useState<boolean>(false);
 
-  // Bộ lọc & tìm kiếm
-  const [searchTerm, setSearchTerm] = useState<string>("");
+  // Bộ lọc & tìm kiếm (hỗ trợ đồng bộ query param ?q=)
+  const [searchTerm, setSearchTerm] = useState<string>(queryFromUrl);
+  const [prevUrlQuery, setPrevUrlQuery] = useState<string>(queryFromUrl);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "title">("newest");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // Cập nhật searchTerm khi người dùng bấm liên kết từ Footer (?q=...)
+  if (queryFromUrl !== prevUrlQuery) {
+    setPrevUrlQuery(queryFromUrl);
+    setSearchTerm(queryFromUrl);
+  }
 
   // Phân trang
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -224,6 +235,9 @@ export default function News() {
   const handleSearchChange = (val: string) => {
     setSearchTerm(val);
     setCurrentPage(1);
+    if (!val && searchParams.has("q")) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   const handleCategoryChange = (cat: string) => {
@@ -260,6 +274,9 @@ export default function News() {
     setSelectedCategory("all");
     setSortBy("newest");
     setCurrentPage(1);
+    if (searchParams.has("q")) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   return (

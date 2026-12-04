@@ -1,15 +1,16 @@
-import { useLocation, useNavigate } from "react-router-dom";
+﻿import { useLocation } from "react-router-dom";
 import { useFavorites } from "../hooks/useFavorites";
+import { useAppDispatch } from "../store/hooks";
+import { openAuthPrompt } from "../store/authSlice";
 import type { NewsItem } from "../types/news";
 
 export default function SaveButton({ item }: { item: NewsItem }) {
   const { user, isFavorite, toggle } = useFavorites();
-  const navigate = useNavigate();
-  const location = useLocation(); // vi tri trang hien tai, de khi chua dang nhap thi quay ve trang nay sau khi dang nhap xong
+  const dispatch = useAppDispatch();
+  const location = useLocation();
 
-  const saved = isFavorite(item.id);
+  const saved = Boolean(user) && isFavorite(item.id);
 
-  // set up nut luu va da luu
   let buttonClass = "btn btn-sm btn-outline-success";
   let iconClass = "bi bi-bookmark me-1";
   let label = "Lưu";
@@ -21,12 +22,16 @@ export default function SaveButton({ item }: { item: NewsItem }) {
   }
 
   function handleClick() {
-    // check dang nhap
     if (!user) {
-      navigate("/dang-nhap", { state: { from: location } });
+      dispatch(
+        openAuthPrompt({
+          message:
+            "Bạn cần đăng nhập tài khoản để lưu bài viết vào danh sách yêu thích.",
+          redirectFrom: `${location.pathname}${location.search}`,
+        })
+      );
       return;
     }
-    // luu va bo luu
     toggle(item);
   }
 

@@ -1,9 +1,10 @@
 import React from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { NewsItem } from "../types/news";
 import { useArticleImage } from "../hooks/useArticleImage";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { toggleFavorite } from "../store/favoritesSlice";
+import { openAuthPrompt } from "../store/authSlice";
 
 interface NewsCardProps {
   item: NewsItem;
@@ -11,12 +12,12 @@ interface NewsCardProps {
 
 export default function NewsCard({ item }: NewsCardProps) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const location = useLocation();
 
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const isFav = useAppSelector((state) =>
-    state.favorites.items.some((fav) => fav.id === item.id)
+  const isFav = useAppSelector(
+    (state) =>
+      isAuthenticated && state.favorites.items.some((fav) => fav.id === item.id)
   );
 
   const dynamicImage = useArticleImage(item.link);
@@ -26,15 +27,15 @@ export default function NewsCard({ item }: NewsCardProps) {
     e.preventDefault();
     e.stopPropagation();
 
-    // Nếu chưa đăng nhập, nhắc nhở và chuyển sang trang đăng nhập
+    // Nếu chưa đăng nhập, hiện thông báo để người dùng chọn Đăng nhập hoặc Xem tiếp
     if (!isAuthenticated) {
-      alert("Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích!");
-      navigate("/dang-nhap", {
-        state: {
-          from: location,
-          message: "Vui lòng đăng nhập để lưu bài viết vào danh sách yêu thích.",
-        },
-      });
+      dispatch(
+        openAuthPrompt({
+          message:
+            "Bạn cần đăng nhập tài khoản để lưu bài viết vào danh sách yêu thích.",
+          redirectFrom: `${location.pathname}${location.search}`,
+        })
+      );
       return;
     }
 
