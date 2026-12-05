@@ -25,6 +25,9 @@ export function Footer() {
               <li className="mb-2">
                 <Link to="/yeu-thich" className="link-dark text-decoration-none">Bài viết yêu thích</Link>
               </li>
+              <li className="mb-2">
+                <Link to="/lich-su" className="link-dark text-decoration-none">Lịch sử đọc báo</Link>
+              </li>
             </ul>
           </div>
 

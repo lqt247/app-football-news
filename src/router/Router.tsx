@@ -17,6 +17,8 @@ import About from "../pages/About";
 import Contact from "../pages/Contact";
 import Policy from "../pages/Policy";
 
+import ReadHistory from "../pages/ReadHistory";
+
 export default function Router() {
     return (
         <Routes>
@@ -37,6 +39,7 @@ export default function Router() {
                 <Route path="/danh-muc" element={<CategoryList />} />
                 <Route path="/danh-muc/:id" element={<CategoryNews />} />
                 <Route path="/yeu-thich" element={<Favorites />} />
+                <Route path="/lich-su" element={<ReadHistory />} />
                 <Route path="/lich-thi-dau" element={<Fixtures />} />
                 <Route path="/ho-so" element={<Profile />} />
                 <Route path="/gioi-thieu" element={<About />} />

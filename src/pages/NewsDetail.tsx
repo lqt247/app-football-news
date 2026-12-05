@@ -11,6 +11,7 @@ import { openAuthPrompt } from "../store/authSlice";
 import CommentSection from "../components/CommentSection";
 import NewsCard from "../components/NewsCard";
 import SideBar from "../components/SideBar";
+import { addHistory } from "../store/historySlice";
 
 interface LocationState {
   article?: NewsItem;
@@ -57,6 +58,14 @@ function NewsDetailContent({ id }: { id?: string }) {
       ? state.favorites.items.some((fav) => fav.id === news.id)
       : false
   );
+
+
+    // ghi vao lich su khi mo bai - LE QUANG TRUONG (dung xoa)
+  useEffect(() => {
+    if (news && isAuthenticated) {
+      dispatch(addHistory(news));
+    }
+  }, [news, isAuthenticated]);
 
   const handleToggleFavorite = () => {
     if (!isAuthenticated) {
