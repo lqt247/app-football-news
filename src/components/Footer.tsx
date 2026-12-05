@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import logo from "../assets/images/logo.png";
 import { useAppSelector } from "../store/hooks";
+import { CATEGORIES } from "../data/categories";
 
 export function Footer() {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
@@ -24,23 +25,26 @@ export function Footer() {
               <li className="mb-2">
                 <Link to="/yeu-thich" className="link-dark text-decoration-none">Bài viết yêu thích</Link>
               </li>
+              <li className="mb-2">
+                <Link to="/lich-su" className="link-dark text-decoration-none">Lịch sử đọc báo</Link>
+              </li>
             </ul>
           </div>
 
           <div className="col">
             <h6 className="fw-bold text-success small text-uppercase mb-2">Chuyên mục</h6>
             <ul className="list-unstyled small">
+              {CATEGORIES.slice(0, 5).map((c) => (
+                <li className="mb-2" key={c.id}>
+                  <Link to={"/danh-muc/" + c.id} className="link-dark text-decoration-none">
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
               <li className="mb-2">
-                <Link to="/tin-tuc?q=V-League" className="link-dark text-decoration-none">Trong nước</Link>
-              </li>
-              <li className="mb-2">
-                <Link to="/tin-tuc?q=Châu Âu" className="link-dark text-decoration-none">Ngoài nước</Link>
-              </li>
-              <li className="mb-2">
-                <Link to="/tin-tuc?q=Đội tuyển" className="link-dark text-decoration-none">Đội tuyển</Link>
-              </li>
-              <li className="mb-2">
-                <Link to="/tin-tuc?q=Chuyển nhượng" className="link-dark text-decoration-none">Chuyển nhượng</Link>
+                <Link to="/danh-muc" className="link-dark text-decoration-none fw-semibold">
+                  Xem tất cả danh mục →
+                </Link>
               </li>
             </ul>
           </div>
@@ -77,10 +81,13 @@ export function Footer() {
                 <Link to="/dang-ky" className="link-dark text-decoration-none">Đăng ký thành viên</Link>
               </li>
               <li className="mb-2">
-                <a href="mailto:lienhe@tinbongda.vn" className="link-dark text-decoration-none">Liên hệ góp ý</a>
+                <Link to="/gioi-thieu" className="link-dark text-decoration-none">Giới thiệu</Link>
               </li>
               <li className="mb-2">
-                <a href="https://nlu.edu.vn" target="_blank" rel="noreferrer" className="link-dark text-decoration-none">Khoa CNTT - NLU</a>
+                <Link to="/lien-he" className="link-dark text-decoration-none">Liên hệ góp ý</Link>
+              </li>
+              <li className="mb-2">
+                <Link to="/dieu-khoan" className="link-dark text-decoration-none">Điều khoản và chính sách</Link>
               </li>
             </ul>
           </div>
