@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { LEAGUES, MATCHES, STANDINGS, TOP_SCORERS } from "../data/footballData";
 import type { MatchStatus } from "../types/football";
+import TeamLogo from "../components/TeamLogo";
 
 export default function Fixtures() {
   // Tab chính: "matches" (Lịch đấu & Kết quả), "standings" (Bảng xếp hạng), "scorers" (Vua phá lưới)
@@ -253,7 +254,7 @@ export default function Fixtures() {
                                         className="rounded-circle bg-light border d-flex align-items-center justify-content-center mb-2 shadow-sm"
                                         style={{ width: 48, height: 48 }}
                                     >
-                                      <i className="bi bi-shield-fill text-primary fs-4" />
+                                      <TeamLogo teamName={m.homeTeam} size={32} />
                                     </div>
                                     <span className="fw-bold small text-dark line-clamp-1" title={m.homeTeam}>
                               {m.homeTeam}
@@ -294,7 +295,7 @@ export default function Fixtures() {
                                         className="rounded-circle bg-light border d-flex align-items-center justify-content-center mb-2 shadow-sm"
                                         style={{ width: 48, height: 48 }}
                                     >
-                                      <i className="bi bi-shield-fill text-danger fs-4" />
+                                      <TeamLogo teamName={m.awayTeam} size={34} />
                                     </div>
                                     <span className="fw-bold small text-dark line-clamp-1" title={m.awayTeam}>
                               {m.awayTeam}
@@ -380,7 +381,7 @@ export default function Fixtures() {
                           {/* Team Name */}
                           <td className="text-start fw-semibold">
                             <div className="d-flex align-items-center gap-2">
-                              <i className="bi bi-shield-shaded text-secondary opacity-75" />
+                              <TeamLogo teamName={item.team} size={22} />
                               <span>{item.team}</span>
                             </div>
                           </td>
@@ -512,7 +513,12 @@ export default function Fixtures() {
                             <span>{item.player}</span>
                           </div>
                         </td>
-                        <td className="text-start text-secondary">{item.team}</td>
+                        <td className="text-start text-secondary">
+                          <div className="d-flex align-items-center gap-2">
+                            <TeamLogo teamName={item.team} size={20} />
+                            <span>{item.team}</span>
+                          </div>
+                        </td>
                         <td className="fs-5 fw-bold text-danger">{item.goals}</td>
                         <td className="fw-semibold text-secondary">{item.assists}</td>
                       </tr>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Match } from "../types/football";
 import type { Prediction } from "../types/prediction";
+import TeamLogo from "./TeamLogo";
 
 interface PredictionCardProps {
     match: Match;
@@ -60,6 +61,7 @@ export default function PredictionCard({
 
                 <div className="d-flex align-items-center justify-content-between gap-2 my-2">
                     <div className="fw-bold text-end" style={{ flex: 1 }}>
+                        <TeamLogo teamName={match.homeTeam} size={32} className="mb-1" />
                         {match.homeTeam}
                     </div>
 
@@ -88,6 +90,7 @@ export default function PredictionCard({
                     </div>
 
                     <div className="fw-bold text-start" style={{ flex: 1 }}>
+                        <TeamLogo teamName={match.awayTeam} size={32} className="mb-1" />
                         {match.awayTeam}
                     </div>
                 </div>
