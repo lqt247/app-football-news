@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { NewsItem } from "../types/news";
 import { MATCHES, STANDINGS } from "../data/footballData";
+import TeamLogo from "./TeamLogo";
 
 interface SideBarProps {
   articles?: NewsItem[];
@@ -110,12 +111,14 @@ export default function SideBar({
                   </div>
                   <div className="d-flex justify-content-between align-items-center fw-bold small">
                     <span className="text-truncate" style={{ maxWidth: "40%" }}>
+                      <TeamLogo teamName={m.homeTeam} size={18} />
                       {m.homeTeam}
                     </span>
                     <span className="badge bg-dark text-white px-2">
                       {m.status === "LIVE" ? `${m.homeScore} - ${m.awayScore}` : "vs"}
                     </span>
                     <span className="text-truncate text-end" style={{ maxWidth: "40%" }}>
+                      <TeamLogo teamName={m.awayTeam} size={18} />
                       {m.awayTeam}
                     </span>
                   </div>
@@ -171,8 +174,11 @@ export default function SideBar({
                   {topStandings.map((team) => (
                     <tr key={team.team}>
                       <td className="fw-bold">{team.rank}</td>
-                      <td className="text-start fw-semibold text-truncate" style={{ maxWidth: 135 }}>
-                        {team.team}
+                      <td className="text-start fw-semibold" style={{ maxWidth: 145 }}>
+                        <div className="d-flex align-items-center gap-2">
+                          <TeamLogo teamName={team.team} size={18} />
+                          <span className="text-truncate">{team.team}</span>
+                        </div>
                       </td>
                       <td>{team.played}</td>
                       <td className="fw-bold text-primary">{team.points}</td>
