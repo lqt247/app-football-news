@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/proxy/bongda/:path*", "destination": "https://bongda.com.vn/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
