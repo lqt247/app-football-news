@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { loginThunk, clearAuthStatus, logout } from "../store/authSlice";
 
 interface LocationState {
-  from?: { pathname: string };
+  from?: { pathname: string; search?: string };
   registeredEmail?: string;
   message?: string;
 }
@@ -19,7 +19,9 @@ export default function Login() {
   );
 
   const locState = (location.state as LocationState) || {};
-  const redirectPath = locState.from?.pathname || "/";
+  const redirectPath = locState.from
+    ? `${locState.from.pathname}${locState.from.search || ""}`
+    : "/";
 
   // Form State
   const [formData, setFormData] = useState({
@@ -31,6 +33,7 @@ export default function Login() {
   const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({});
   const [touched, setTouched] = useState<{ identifier?: boolean; password?: boolean }>({});
   const [showPassword, setShowPassword] = useState(false);
+  const [justLoggedIn, setJustLoggedIn] = useState(false);
 
   // Clear auth status khi mount hoặc unmount
   useEffect(() => {
@@ -40,15 +43,15 @@ export default function Login() {
     };
   }, [dispatch]);
 
-  // Chuyển hướng khi đăng nhập thành công
+  // Chỉ tự động chuyển hướng khi người dùng vừa đăng nhập thành công tại trang này
   useEffect(() => {
-    if (isAuthenticated && !loading) {
+    if (justLoggedIn && isAuthenticated && !loading) {
       const timer = setTimeout(() => {
         navigate(redirectPath, { replace: true });
       }, 700);
       return () => clearTimeout(timer);
     }
-  }, [isAuthenticated, loading, navigate, redirectPath]);
+  }, [justLoggedIn, isAuthenticated, loading, navigate, redirectPath]);
 
   // Validation function
   const validateField = (field: "identifier" | "password", value: string): string | undefined => {
@@ -111,12 +114,16 @@ export default function Login() {
     e.preventDefault();
     if (!validateAll()) return;
 
-    await dispatch(
+    const result = await dispatch(
       loginThunk({
         identifier: formData.identifier,
         password: formData.password,
       })
     );
+
+    if (loginThunk.fulfilled.match(result)) {
+      setJustLoggedIn(true);
+    }
   };
 
   // Điền nhanh tài khoản mẫu
@@ -129,7 +136,27 @@ export default function Login() {
     setErrors({});
   };
 
-  // Nếu người dùng đã đăng nhập sẵn
+  // Nếu người dùng vừa đăng nhập thành công -> hiển thị trạng thái đang chuyển hướng
+  if (justLoggedIn && isAuthenticated && currentUser) {
+    return (
+      <div className="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
+        <div className="card shadow-sm border-0 p-4 w-100 text-center" style={{ maxWidth: 420 }}>
+          <div className="text-success mb-3">
+            <i className="bi bi-check-circle-fill fs-1" />
+          </div>
+          <h4 className="fw-bold mb-2">Đăng Nhập Thành Công!</h4>
+          <p className="text-secondary small mb-3">
+            Xin chào <strong className="text-dark">{currentUser.name}</strong>, đang chuyển hướng...
+          </p>
+          <div className="d-flex justify-content-center">
+            <div className="spinner-border spinner-border-sm text-success" role="status" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Nếu người dùng đã đăng nhập sẵn trước khi vào trang /dang-nhap (không tự chuyển hướng)
   if (isAuthenticated && currentUser) {
     return (
       <div className="container min-vh-100 d-flex flex-column justify-content-center align-items-center py-4">
@@ -147,9 +174,16 @@ export default function Login() {
               <i className="bi bi-house me-1" />
               Về trang chủ
             </Link>
+            <Link to="/ho-so" className="btn btn-outline-success">
+              <i className="bi bi-person-circle me-1" />
+              Hồ sơ cá nhân
+            </Link>
             <button
               className="btn btn-outline-danger"
-              onClick={() => dispatch(logout())}
+              onClick={() => {
+                setJustLoggedIn(false);
+                dispatch(logout());
+              }}
             >
               <i className="bi bi-box-arrow-right me-1" />
               Đăng xuất
