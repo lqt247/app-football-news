@@ -7,6 +7,7 @@ import NewsCard from "../components/NewsCard";
 export default function Favorites() {
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const currentUser = useAppSelector((state) => state.auth.currentUser);
   const favorites = useAppSelector((state) => state.favorites.items);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -85,7 +86,7 @@ export default function Favorites() {
         <div className="position-relative" style={{ maxWidth: 650 }}>
           <span className="badge bg-white text-danger fw-bold mb-2 px-3 py-2 rounded-pill d-inline-flex align-items-center">
             <i className="bi bi-heart-fill me-1" />
-            Bộ sưu tập cá nhân
+            Bộ sưu tập của {currentUser?.name || "bạn"}
           </span>
           <h1 className="display-6 fw-bold mb-2">Bài Viết Yêu Thích</h1>
           <p className="lead fs-6 mb-3 text-white-50">
